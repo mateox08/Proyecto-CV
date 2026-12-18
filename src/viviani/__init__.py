@@ -17,4 +17,4 @@ repositorio) y no depende de nada de este paquete.
 """
 
 NOMBRE_APP = "Perímetro de la Ventana de Viviani"
-__version__ = "4.0.0"
+__version__ = "4.1.0"
