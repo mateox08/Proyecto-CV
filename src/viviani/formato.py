@@ -56,16 +56,28 @@ def formatear_radio(radio):
     return f"{radio:.6f}".rstrip("0").rstrip(".")
 
 
-def con_exponente(texto):
-    """'7.105 × 10⁻¹⁵ cm' -> '7.105 × 10<sup>−15</sup> cm' (para un QLabel)."""
+def partes_exponente(texto):
+    """Separa '7.105 × 10⁻¹⁵ cm' en ('7.105 × 10', '−15', ' cm').
+
+    Si no tiene notación científica devuelve (texto, '', ''). Permite dibujar
+    exponentes reales tanto en HTML (<sup>) como a mano con QPainter.
+    """
     if "× 10" not in texto:
-        return texto
+        return texto, "", ""
     antes, despues = texto.split("× 10", 1)
     exponente = ""
     while despues and despues[0] in "⁻⁰¹²³⁴⁵⁶⁷⁸⁹":
         exponente += despues[0]
         despues = despues[1:]
-    return f"{antes}× 10<sup>{exponente.translate(_NORMALES)}</sup>{despues}"
+    return f"{antes}× 10", exponente.translate(_NORMALES), despues
+
+
+def con_exponente(texto):
+    """'7.105 × 10⁻¹⁵ cm' -> '7.105 × 10<sup>−15</sup> cm' (para un QLabel)."""
+    prefijo, exponente, sufijo = partes_exponente(texto)
+    if not exponente:
+        return texto
+    return f"{prefijo}<sup>{exponente}</sup>{sufijo}"
 
 
 def cifras_correctas(error_relativo):

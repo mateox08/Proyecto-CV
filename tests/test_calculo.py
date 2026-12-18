@@ -73,8 +73,18 @@ class PruebasValidacion(unittest.TestCase):
                     calcular(radio, n)
 
     def test_radio_enorme_dice_demasiado_grande(self):
+        import warnings
+
+        with warnings.catch_warnings(record=True) as avisos:
+            warnings.simplefilter("always")
+            with self.assertRaisesRegex(ValueError, "demasiado grande"):
+                calcular(1e308, 10)
+        self.assertEqual(avisos, [])
+
+    def test_referencia_desbordada_con_n_uno(self):
+        # Con n = 1, 2*pi*R < inf pero RAZON_REFERENCIA*R > inf.
         with self.assertRaisesRegex(ValueError, "demasiado grande"):
-            calcular(1e308, 10)
+            calcular(2.5e307, 1)
 
 
 class PruebasProgresoYCancelacion(unittest.TestCase):

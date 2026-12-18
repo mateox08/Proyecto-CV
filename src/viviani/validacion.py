@@ -28,8 +28,8 @@ _NO_FINITO = re.compile(r"[+-]?(nan|inf|infinity)", re.IGNORECASE)
 # Número decimal sencillo con dígitos ASCII: 5, 7.5, .5, 5., +7, 1e3, 1.5E-3
 _NUMERO_REAL = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", re.ASCII)
 
-# Separador de miles escrito por error: 1.000, 10,000, 1.000.000
-_MILES = re.compile(r"\d{1,3}([.,]\d{3})+", re.ASCII)
+# Separador de miles escrito por error: 1.000, 10,000, 1.000.000, -1.000
+_MILES = re.compile(r"[+-]?\d{1,3}([.,]\d{3})+", re.ASCII)
 
 # Número escrito con punto o coma decimal: 2,5  10.5  1,2,3
 _CON_SEPARADOR = re.compile(r"[+-]?[\d.,]*[.,][\d.,]*", re.ASCII)

@@ -51,7 +51,7 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from viviani.animacion import Animacion, salida_suave
-from viviani.formato import formatear_radio
+from viviani.formato import formatear_radio, partes_exponente
 from viviani.graficas.barrido import (
     DURACION_BARRA_MS,
     DURACION_BARRIDO_MS,
@@ -244,6 +244,7 @@ class GraficaCurva3D(QWidget):
         self._anclas = []
         self._envio = QElapsedTimer()  # destello que viaja por los hilos
         self._envio_entrante = True  # True: de las tarjetas de la izquierda
+        self._envio_sucio = False  # True hasta limpiar el último cuadro del destello
 
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         self.setMinimumSize(280, 280)
@@ -251,6 +252,8 @@ class GraficaCurva3D(QWidget):
 
         # Giro continuo. El ángulo sale del tiempo real transcurrido, así la
         # velocidad es la misma aunque algún cuadro se atrase.
+        self._acimut_base = self._acimut
+        self._tiempo_base = 0.0  # segundos acumulados antes de la última pausa
         self._reloj = QElapsedTimer()
         self._temporizador = QTimer(self)
         self._temporizador.setInterval(INTERVALO_MS)
@@ -314,6 +317,7 @@ class GraficaCurva3D(QWidget):
         o saliente (de la esfera a los resultados)."""
         if not self._quieto:
             self._envio_entrante = entrante
+            self._envio_sucio = True
             self._envio.start()
 
     def descripcion_accesible(self):
@@ -336,7 +340,16 @@ class GraficaCurva3D(QWidget):
 
     def hideEvent(self, evento):
         super().hideEvent(evento)
+        if self._reloj.isValid():
+            self._tiempo_base += self._reloj.elapsed() / 1000
+            self._reloj.invalidate()
         self._temporizador.stop()  # no se gasta nada si no se ve
+
+    def _segundos(self):
+        if self._quieto:
+            return 0.0
+        extra = self._reloj.elapsed() / 1000 if self._reloj.isValid() else 0.0
+        return self._tiempo_base + extra
 
     def _avanzar(self):
         segundos = self._reloj.elapsed() / 1000
@@ -363,11 +376,15 @@ class GraficaCurva3D(QWidget):
             return
         centro, _ = self._escena
         region = QRegion(self._cuadro_escena())
-        if self._envio_activo():
+        envio_activo = self._envio_activo()
+        if envio_activo or self._envio_sucio:
             # El destello sale del cuadrado de la esfera: se agregan los hilos
+            # (incluye un cuadro extra al terminar para no dejar restos)
             for ancla, _ in self._anclas:
                 caja = QRectF(ancla, centro).normalized().adjusted(-12, -12, 12, 12)
                 region = region.united(caja.toAlignedRect())
+            if not envio_activo:
+                self._envio_sucio = False
         self._invalidar(region)
 
     def _invalidar(self, region=None):
@@ -406,8 +423,8 @@ class GraficaCurva3D(QWidget):
         basta con copiar la imagen: así nunca se dibuja la escena dos veces
         en el mismo cuadro y la animación no da tirones.
         """
-        if self._cuadro is None:
-            proporcion = self.devicePixelRatioF()
+        proporcion = self.devicePixelRatioF()
+        if self._cuadro is None or self._cuadro.devicePixelRatio() != proporcion:
             self._cuadro = QPixmap(self.size() * proporcion)
             self._cuadro.setDevicePixelRatio(proporcion)
             # Llenarla de transparente la crea con canal alfa; sin esto queda
@@ -500,7 +517,9 @@ class GraficaCurva3D(QWidget):
         pintor.setPen(QColor(c["texto_sec"]))
         pintor.setFont(self._fuente(FAMILIAS_MONO, 0.022 * lado))
         radio = f"R = {formatear_radio(self.radio)} cm"
-        pintor.drawText(centro + QPointF(-1.05 * escala, 1.12 * escala), radio)
+        self._dibujar_texto(
+            pintor, centro + QPointF(-1.05 * escala, 1.12 * escala), radio, fondo=True
+        )
 
     # --- Piezas del dibujo ----------------------------------------------
     @staticmethod
@@ -576,7 +595,7 @@ class GraficaCurva3D(QWidget):
         """El anillo orbital con sus marcas, el satélite y los hilos."""
         c = self.colores
         radio = ORBITA * escala
-        segundos = 0.0 if self._quieto else self._reloj.elapsed() / 1000
+        segundos = self._segundos()
         pintor.setBrush(Qt.BrushStyle.NoBrush)
         pintor.setPen(QPen(con_alfa(c["acento"], 0.16), grosor))
         pintor.drawEllipse(centro, radio, radio)
@@ -605,7 +624,7 @@ class GraficaCurva3D(QWidget):
         """De cada tarjeta, un hilo al punto del anillo que la mira."""
         c = self.colores
         radio = ORBITA * escala
-        segundos = 0.0 if self._quieto else self._reloj.elapsed() / 1000
+        segundos = self._segundos()
         latido = 0.5 + 0.5 * math.sin(2 * math.pi * segundos / 2.4)
         for ancla, lado in self._anclas:
             dx, dy = ancla.x() - centro.x(), ancla.y() - centro.y()
@@ -685,7 +704,10 @@ class GraficaCurva3D(QWidget):
         tamano = (2.6 if cantidad <= 40 else 1.9) * grosor
         color = self.colores["muestra"]
         pintor.setPen(Qt.PenStyle.NoPen)
-        for k in np.flatnonzero(edades >= 0):
+        # Se dibujan de atrás hacia adelante (los cercanos tapan a los lejanos)
+        visibles = np.flatnonzero(edades >= 0)
+        visibles = visibles[np.argsort(d[visibles])]
+        for k in visibles:
             centro = QPointF(float(h[k]), float(v[k]))
             opacidad = 1.0 if d[k] >= 0 else 0.35
             destello = max(0.0, 1 - edades[k] / 300)  # 300 ms de destello
@@ -712,7 +734,7 @@ class GraficaCurva3D(QWidget):
             return 2 * math.pi * self._intro  # la cabeza va dibujando la curva
         if self._quieto:
             return None
-        vueltas = self._reloj.elapsed() / 1000 / PERIODO_COMETA_S
+        vueltas = self._segundos() / PERIODO_COMETA_S
         return 2 * math.pi * (vueltas % 1)
 
     def _pintar_cometa(self, pintor, camara, grosor):
@@ -740,7 +762,9 @@ class GraficaCurva3D(QWidget):
         self._brillo(pintor, lugar, self.colores["punto_doble"], 4 * grosor, opacidad)
         pintor.setPen(con_alfa(self.colores["texto"], opacidad))
         pintor.setFont(self._fuente(FAMILIAS_MONO, 0.024 * lado))
-        pintor.drawText(lugar + QPointF(10 * grosor, -12 * grosor), "(R, 0, 0)")
+        self._dibujar_texto(
+            pintor, lugar + QPointF(10 * grosor, -12 * grosor), "(R, 0, 0)", fondo=True
+        )
 
     def _pintar_velocidad(self, pintor, camara, grosor, lado):
         """r(t) y la flecha de r′(t), el punto que se señala en la otra gráfica."""
@@ -795,7 +819,20 @@ class GraficaCurva3D(QWidget):
                 pintor.drawText(rotulo, nombre)
 
     def _pintar_marcas(self, pintor, camara, grosor, lado):
-        """Números en cm sobre cada eje: -R, -R/2, R/2 y R."""
+        """Números en cm sobre cada eje: -R, -R/2, R/2 y R.
+
+        Si R está en notación científica, se rotulan simbólicamente (-R, -R/2,
+        R/2, R) para no amontonar texto sobre la esfera.
+        """
+        cientifico = self.radio != 0 and (
+            abs(self.radio) >= 1e7 or abs(self.radio) < 1e-3
+        )
+        etiquetas = {
+            -1.0: "−R",
+            -0.5: "−R/2",
+            0.5: "R/2",
+            1.0: "R",
+        }
         pintor.setFont(self._fuente(FAMILIAS_MONO, 0.021 * lado))
         for indice in range(3):
             puntos = np.zeros((3, len(MARCAS)))
@@ -810,8 +847,54 @@ class GraficaCurva3D(QWidget):
                 pintor.setBrush(color)
                 pintor.drawEllipse(lugar, 1.8 * grosor, 1.8 * grosor)
                 pintor.setPen(color)
-                texto = formatear_radio(posicion * self.radio)
-                pintor.drawText(lugar + QPointF(5 * grosor, 13 * grosor), texto)
+                texto = (
+                    etiquetas[posicion]
+                    if cientifico
+                    else formatear_radio(posicion * self.radio)
+                )
+                self._dibujar_texto(
+                    pintor, lugar + QPointF(5 * grosor, 13 * grosor), texto
+                )
+
+    def _dibujar_texto(self, pintor, punto, texto, fondo=False):
+        """Dibuja texto con exponentes reales si viene en notación científica."""
+        prefijo, exponente, sufijo = partes_exponente(texto)
+        base = pintor.font()
+        fm = pintor.fontMetrics()
+        chica = QFont(base)
+        chica.setPixelSize(max(7, round(base.pixelSize() * 0.72)))
+        if fondo:
+            pluma_texto = pintor.pen()
+            if exponente:
+                ancho = fm.horizontalAdvance(prefijo)
+                pintor.setFont(chica)
+                ancho += pintor.fontMetrics().horizontalAdvance(exponente)
+                pintor.setFont(base)
+                ancho += fm.horizontalAdvance(sufijo)
+            else:
+                ancho = fm.horizontalAdvance(texto)
+            alto = fm.ascent() + (base.pixelSize() * 0.25 if exponente else 0)
+            caja = QRectF(
+                punto.x() - 4,
+                punto.y() - alto - 2,
+                ancho + 8,
+                alto + fm.descent() + 4,
+            )
+            pintor.setPen(Qt.PenStyle.NoPen)
+            pintor.setBrush(con_alfa(self.colores["fondo"], 0.72))
+            pintor.drawRoundedRect(caja, 5, 5)
+            pintor.setPen(pluma_texto)
+        if not exponente:
+            pintor.drawText(punto, texto)
+            return
+        pintor.drawText(punto, prefijo)
+        x = punto.x() + fm.horizontalAdvance(prefijo)
+        pintor.setFont(chica)
+        pintor.drawText(QPointF(x, punto.y() - base.pixelSize() * 0.36), exponente)
+        x += pintor.fontMetrics().horizontalAdvance(exponente)
+        pintor.setFont(base)
+        if sufijo:
+            pintor.drawText(QPointF(x, punto.y()), sufijo)
 
     @staticmethod
     def _fuente(familias, pixeles, negrita=False):

@@ -55,8 +55,10 @@ class PantallaCarga(QWidget):
         self._tic.start()
         self._cierre = Animacion(self, self._al_cerrar, self.close)
 
-        pantalla = QApplication.primaryScreen().availableGeometry()
-        self.move(pantalla.center() - self.rect().center())
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            pantalla = screen.availableGeometry()
+            self.move(pantalla.center() - self.rect().center())
 
     def avanzar(self, fraccion, texto):
         """Mueve el avance y cambia el texto; deja que la pantalla se repinte."""

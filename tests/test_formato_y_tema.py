@@ -22,6 +22,10 @@ class PruebasFormato(unittest.TestCase):
 
     def test_con_exponente(self):
         self.assertEqual(
+            formato.partes_exponente("7.105 × 10⁻¹⁵ cm"),
+            ("7.105 × 10", "−15", " cm"),
+        )
+        self.assertEqual(
             formato.con_exponente("7.105 × 10⁻¹⁵ cm"), "7.105 × 10<sup>−15</sup> cm"
         )
         self.assertEqual(formato.con_exponente("0.05000 %"), "0.05000 %")
