@@ -100,7 +100,7 @@ class PruebasSubintervalos(unittest.TestCase):
             self.comprobar_error(texto, MSG_N_FINITO)
 
     def test_separador_de_miles(self):
-        for texto in ("1.000", "10,000", "1.000.000", "999,999"):
+        for texto in ("1.000", "10,000", "1.000.000", "999,999", "-1.000"):
             self.comprobar_error(texto, MSG_N_MILES)
 
     def test_decimales_y_cientifica(self):

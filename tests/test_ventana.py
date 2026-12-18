@@ -59,6 +59,42 @@ class PruebasVentana(unittest.TestCase):
         self.assertEqual(paso_de_n(100, 1), "1000")
         self.assertEqual(paso_de_n(5, -1), "1")
 
+    def test_copiar_resultado_y_exponentes_html(self):
+        self.assertFalse(self.ventana.boton_copiar.isVisible())
+        self.ventana.bloque_r.escribir("0.0001")
+        self.ventana.bloque_n.escribir("4")
+        self.ventana.calcular_ahora()
+        self.esperar_resultado()
+        self.ventana.panel_resultado.saltar_animacion()
+        self.assertFalse(self.ventana.boton_copiar.isHidden())
+        control = self.ventana.panel_resultado.etiqueta_control.text()
+        perimetro = self.ventana.panel_resultado.etiqueta_perimetro.text()
+        self.assertIn("<sup>−4</sup>", control)
+        self.assertIn("<sup>−4</sup>", perimetro)
+        # El exponente que coincide con el valor de control no debe pintarse en aviso
+        self.assertIn(
+            f'<span style="color:{self.ventana.colores["texto"]}"> × 10<sup>−4</sup>',
+            perimetro,
+        )
+        self.ventana.boton_copiar.click()
+        portapapeles = QApplication.clipboard().text()
+        self.assertIn("Radio R: 1.000 × 10⁻⁴ cm", portapapeles)
+        self.assertIn("Perímetro aproximado:", portapapeles)
+
+    def test_formula_dt_pequeno_en_notacion_cientifica(self):
+        self.ventana.bloque_n.escribir("10000000")
+        self.assertIn("6.283 × 10^−7", self.ventana.formula.accessibleName())
+
+    def test_creditos_acompanan_el_redimensionado(self):
+        self.ventana.resize(1200, 800)
+        APP.processEvents()
+        self.ventana.creditos.abrir()
+        self.ventana.resize(1300, 850)
+        APP.processEvents()
+        self.assertEqual(
+            self.ventana.creditos.geometry(), self.ventana.centralWidget().rect()
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

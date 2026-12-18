@@ -6,13 +6,15 @@ mediante una suma de Riemann de la función subintegral de la longitud de arco.
 
 Hay dos versiones que hacen el mismo cálculo:
 
-- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 3, con
+- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 4, con
   distribución orbital: la curva gira en 3D sobre la esfera y el cilindro que
   la generan, rodeada por un anillo al que se atan cuatro tarjetas (datos,
   fórmula, resultado y suma de Riemann). Al calcular, los rectángulos crecen
   al mismo ritmo en que aparecen los puntos r(tᵢ) sobre la curva; al pasar el
   mouse por un rectángulo se ve su vector velocidad r′(tᵢ) en 3D. El
-  perímetro resalta sus cifras correctas y cada clic suelta una onda de luz.
+  perímetro resalta sus cifras correctas, incluye botón para copiar el
+  resultado, soporta notación científica sin desbordes ni recortes y cada clic
+  suelta una onda de luz.
 - **Versión de consola** (`perimetro_viviani.py`): el núcleo matemático, sin
   librerías externas.
 
@@ -133,6 +135,7 @@ carpeta temporal cada vez que se abre.
 | 1.0 | etiqueta `v1.0` (rama `feature/interfaz-grafica`) | Tema claro con tarjetas |
 | 2.0 | etiquetas `v2.0` y `v2.1` | Tema oscuro grafito; la curva 3D ocupa el centro, resultados y Riemann juntos a la derecha, créditos con efecto vidrio, pantalla de carga e icono |
 | 3.0 | etiqueta `v3.0` | Distribución orbital con tarjetas de vidrio; tema plateado; sin matplotlib (todo con QPainter); cilindro, cometa y puntos de muestra en 3D enlazados con Riemann; fórmulas bien dibujadas; cifras correctas; pulsos de luz; sonidos de marimba |
+| 4.0 | etiqueta `v4.0` | Estabilidad numérica con radios extremos (sin desbordes intermedios); exponentes reales `<sup>` y con `QPainter` en resultados, fórmula y gráficas; botón **Copiar**; ajuste automático del tamaño del perímetro; nitidez HiDPI del fondo y la escena 3D; marcas simbólicas (`−R`, `R/2`, `R`) en radios científicos; orden de profundidad de los puntos de muestra; correcciones en créditos, pausa/reanudación de la órbita y validación |
 
 Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 (y `git checkout main` para regresar).

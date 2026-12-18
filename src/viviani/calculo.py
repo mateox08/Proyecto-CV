@@ -58,24 +58,24 @@ def _suma_por_bloques(radio, n, grupos, progreso=None, cancelado=None):
     Devuelve (suma_total, sumas_por_grupo).
     """
     delta_t = (T_FINAL - T_INICIAL) / n
-    suma = 0.0  # un float de Python no lanza error al desbordar: queda inf
-    sumas_grupo = np.zeros(grupos)
+    suma_unit = 0.0  # se acumula con R = 1 para evitar desbordamientos intermedios
+    sumas_grupo_unit = np.zeros(grupos)
 
     for inicio in range(0, n, TAMANO_BLOQUE):
         if cancelado is not None and cancelado():
             raise CalculoCancelado("Cálculo cancelado por el usuario.")
         fin = min(inicio + TAMANO_BLOQUE, n)
         i = np.arange(inicio, fin)
-        f = radio * np.sqrt(1 + np.cos(T_INICIAL + (i + 0.5) * delta_t) ** 2)
-        suma += float(np.sum(f))
+        rapidez = np.sqrt(1 + np.cos(T_INICIAL + (i + 0.5) * delta_t) ** 2)
+        suma_unit += float(np.sum(rapidez))
         # El subintervalo i pertenece al grupo k que cumple
         # floor(k*n/g) <= i < floor((k+1)*n/g)  (DISENO 6.3)
         grupo = (grupos * (i + 1) + n - 1) // n - 1
-        sumas_grupo += np.bincount(grupo, weights=f, minlength=grupos)
+        sumas_grupo_unit += np.bincount(grupo, weights=rapidez, minlength=grupos)
         if progreso is not None:
             progreso(int(100 * fin / n))
 
-    return suma, sumas_grupo
+    return suma_unit, sumas_grupo_unit
 
 
 def _barras(n, sumas_grupo):
@@ -95,15 +95,16 @@ def calcular(radio, n, progreso=None, cancelado=None):
     """
     _validar(radio, n)
     agrupado = n > MAX_BARRAS
-    suma, sumas_grupo = _suma_por_bloques(
+    suma_unit, sumas_grupo_unit = _suma_por_bloques(
         radio, n, min(n, MAX_BARRAS), progreso, cancelado
     )
-    perimetro = suma * (T_FINAL - T_INICIAL) / n
-    if not math.isfinite(perimetro):
+    perimetro = radio * (suma_unit * (T_FINAL - T_INICIAL) / n)
+    referencia = RAZON_REFERENCIA * radio
+    if not (math.isfinite(perimetro) and math.isfinite(referencia)):
         raise ValueError("El resultado es demasiado grande para representarse.")
 
-    inicio, ancho, altura = _barras(n, sumas_grupo)
-    referencia = RAZON_REFERENCIA * radio
+    inicio, ancho, altura_unit = _barras(n, sumas_grupo_unit)
+    altura = altura_unit * radio
     error_absoluto = abs(perimetro - referencia)
     return Resultado(
         radio=radio,

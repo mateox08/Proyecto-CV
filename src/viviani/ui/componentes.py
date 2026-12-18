@@ -124,10 +124,17 @@ class FondoVentana(QWidget):
         super().resizeEvent(evento)
 
     def paintEvent(self, evento):
-        if self._imagen is None or self._imagen.size() != self.size():
+        proporcion = self.devicePixelRatioF()
+        esperado = self.size() * proporcion
+        if (
+            self._imagen is None
+            or self._imagen.size() != esperado
+            or self._imagen.devicePixelRatio() != proporcion
+        ):
             self._imagen = self._dibujar_cielo()
         pintor = QPainter(self)
-        pintor.drawPixmap(evento.rect(), self._imagen, evento.rect())
+        pintor.setClipRect(evento.rect())
+        pintor.drawPixmap(0, 0, self._imagen)
         if self._luz is not None:
             self._dibujar_luz(pintor)
 
@@ -144,14 +151,17 @@ class FondoVentana(QWidget):
     def _dibujar_cielo(self):
         c = self.colores
         ancho, alto = self.width(), self.height()
-        imagen = QPixmap(self.size())
+        proporcion = self.devicePixelRatioF()
+        imagen = QPixmap(self.size() * proporcion)
+        imagen.setDevicePixelRatio(proporcion)
+        rect_logico = QRectF(0, 0, ancho, alto)
         pintor = QPainter(imagen)
         pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         degradado = QLinearGradient(0, 0, 0, alto)
         degradado.setColorAt(0, QColor(c["fondo"]))
         degradado.setColorAt(1, QColor(c["fondo_2"]))
-        pintor.fillRect(imagen.rect(), degradado)
+        pintor.fillRect(rect_logico, degradado)
 
         # Dos resplandores muy suaves con los acentos, en esquinas opuestas
         for x, y, color, alfa in ((0.12, -0.05, c["acento_2"], 0.09),
@@ -161,7 +171,7 @@ class FondoVentana(QWidget):
             )
             aurora.setColorAt(0, con_alfa(color, alfa))
             aurora.setColorAt(1, con_alfa(color, 0.0))
-            pintor.fillRect(imagen.rect(), aurora)
+            pintor.fillRect(rect_logico, aurora)
 
         # Estrellas
         self._sembrar_estrellas(ancho, alto)
@@ -174,7 +184,7 @@ class FondoVentana(QWidget):
         vineta = QRadialGradient(QPointF(ancho / 2, alto / 2), 0.75 * max(ancho, alto))
         vineta.setColorAt(0.55, QColor(0, 0, 0, 0))
         vineta.setColorAt(1.0, QColor(0, 0, 0, 120))
-        pintor.fillRect(imagen.rect(), vineta)
+        pintor.fillRect(rect_logico, vineta)
         pintor.end()
         return imagen
 

@@ -320,3 +320,32 @@ Segunda revisión (2026-11-21):
   negro. Se llena de transparente al crearla.
 - Los botones píldora no se veían redondeados: Qt ignora un `border-radius`
   mayor que la mitad del alto; se fijó un alto mínimo.
+
+---
+
+## ADR-003: Versión 4.0, correcciones, estabilidad numérica y pulido UI/UX
+
+| Campo | Valor |
+|---|---|
+| Estado | Aceptada |
+| Fecha | 2026-12-18 |
+| Rama | `v4` |
+| Alcance | Cálculo, formato, gráficas QPainter, resultados, créditos y HiDPI |
+
+### Cambios principales
+
+- **Estabilidad numérica (`calculo.py`):** se acumula la rapidez unitaria (`R = 1`) y se multiplica por `R` al final, eliminando el `RuntimeWarning` por desbordamiento intermedio con radios enormes (p. ej. `1e308`). También se valida `math.isfinite(referencia)` para evitar `nan` en el error relativo cuando `n = 1` y `R ≈ 2.5e307`.
+- **Validación (`validacion.py`):** `_MILES` ahora admite signo opcional, de modo que `"-1.000"` indica quitar puntos/comas en lugar de hablar de decimales.
+- **Exponentes y legibilidad (`formato.py`, `resultado.py`, `ventana.py`, `curva3d.py`, `riemann.py`):**
+  - Se extrae `partes_exponente` y se usa tanto en HTML (`<sup>`) como en `QPainter` para evitar glifos faltantes (`⁻`).
+  - `etiqueta_control` y `etiqueta_perimetro` ahora renderizan exponentes reales; además, el exponente que coincide con el valor de control ya no se colorea en naranja.
+  - `PanelResultado` ajusta ligeramente el tamaño de fuente del perímetro en números largos o notación científica y cancela la animación previa al mostrar error.
+  - `formula_perimetro` muestra `Δt = 2π/n` en notación científica cuando es menor a `1e-3` (p. ej. `n = 10 000 000`).
+  - En `GraficaRiemann`, el margen izquierdo crece según el ancho real de las etiquetas del eje `f(t)`, se evita la superposición de `"f(t)"`, la ficha de lectura se mantiene dentro del área y aparece un punto luminoso sobre el `t` señalado.
+  - En `GraficaCurva3D`, las marcas de los ejes pasan a notación simbólica (`−R`, `−R/2`, `R/2`, `R`) cuando `R` está en notación científica, los puntos de muestra se ordenan por profundidad y las etiquetas `(R, 0, 0)` y `R = … cm` llevan un fondo oscuro sutil.
+- **UX y robustez (`ventana.py`, `creditos.py`, `componentes.py`, `curva3d.py`, `app.py`, `carga.py`):**
+  - Botón **Copiar** en el encabezado de `02 Resultado` (con confirmación temporal `"Copiado"` y sonido de clic) y tooltip explicativo en el medidor de cifras.
+  - `FondoVentana` y `GraficaCurva3D` respetan cambios y escalados HiDPI (`devicePixelRatioF`).
+  - `GraficaCurva3D` conserva el tiempo acumulado al ocultar/mostrar la ventana y limpia los hilos cuando termina el destello.
+  - `PanelCreditos` acompaña el redimensionado de la ventana y respeta "reducir movimiento".
+  - `app.py` registra `__version__ = "4.0.0"` y protege el acceso a `primaryScreen()`.

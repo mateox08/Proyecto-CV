@@ -20,7 +20,7 @@ from PySide6.QtCore import QEvent
 from PySide6.QtGui import QFont, QIcon
 from PySide6.QtWidgets import QApplication
 
-from viviani import NOMBRE_APP, tema
+from viviani import NOMBRE_APP, __version__, tema
 from viviani.ui import sistema
 from viviani.ui.carga import PantallaCarga
 
@@ -63,6 +63,7 @@ def crear_ventana(avisar=None):
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName(NOMBRE_APP)
+    app.setApplicationVersion(__version__)
     app.setOrganizationName("ESPOL")
     app.setWindowIcon(QIcon(str(ICONO)))
 
@@ -80,10 +81,11 @@ def main():
 
     # Maximizada en pantallas de hasta 1920x1080 (así se graba el video);
     # en pantallas más grandes, una ventana de 1600x900 centrada.
-    pantalla = app.primaryScreen().availableGeometry()
-    if pantalla.width() <= 1920:
+    screen = app.primaryScreen()
+    if screen is None or screen.availableGeometry().width() <= 1920:
         ventana.showMaximized()
     else:
+        pantalla = screen.availableGeometry()
         ventana.resize(1600, 900)
         ventana.move(pantalla.center() - ventana.rect().center())
         ventana.show()

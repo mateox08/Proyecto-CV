@@ -135,9 +135,10 @@ def _nombre(texto, puntos=13):
 class PanelCreditos(QWidget):
     """Capa invisible sobre toda la ventana con la tarjeta en el centro."""
 
-    def __init__(self, padre, sonidos):
+    def __init__(self, padre, sonidos, reducir_movimiento=False):
         super().__init__(padre)
         self._sonidos = sonidos
+        self._quieto = reducir_movimiento
         self.hide()
         self.tarjeta = _Tarjeta()
         self.tarjeta.setParent(self)
@@ -181,11 +182,23 @@ class PanelCreditos(QWidget):
         self.show()
         self.raise_()
         self._sonidos.creditos()
-        self._fundir(0.0, 1.0)
+        if self._quieto:
+            self.tarjeta.foto = None
+            self.tarjeta.nivel = 1.0
+            self.tarjeta.cuerpo.show()
+            self.tarjeta.update()
+            self.boton_cerrar.setFocus()
+        else:
+            self._fundir(0.0, 1.0)
 
     def cerrar(self):
-        if self.isVisible() and self._hasta > 0:
-            self._fundir(1.0, 0.0)
+        if self.isVisible() and (self._quieto or self._hasta > 0):
+            if self._quieto:
+                self._fundido.cancelar()
+                self.tarjeta.foto = None
+                self.hide()
+            else:
+                self._fundir(1.0, 0.0)
 
     def _fundir(self, desde, hasta):
         """Durante el fundido la tarjeta es una foto: se aclara y agranda

@@ -71,6 +71,25 @@ class PruebasGraficas(unittest.TestCase):
         self.assertIn(round(avisos[-1] / (math.pi / 4)), (3, 5))
         self.assertFalse(grafica.grab().isNull())
 
+    def test_riemann_margen_izquierdo_crece_con_radios_extremos(self):
+        grafica = GraficaRiemann(paleta())
+        grafica.resize(500, 300)
+        grafica.mostrar_funcion(5.0)
+        normal = grafica._area().left()
+        grafica.mostrar_funcion(1e-4)
+        pequeno = grafica._area().left()
+        self.assertGreater(pequeno, normal)
+        self.assertFalse(grafica.grab().isNull())
+
+    def test_curva_3d_radio_cientifico_y_tiempo_al_ocultar(self):
+        grafica = GraficaCurva3D(paleta(), reducir_movimiento=False)
+        grafica.resize(500, 500)
+        grafica.mostrar(1e-4)
+        grafica._reloj.start()
+        grafica._tiempo_base = 2.5
+        self.assertGreaterEqual(grafica._segundos(), 2.5)
+        self.assertFalse(grafica.grab().isNull())
+
 
 if __name__ == "__main__":
     unittest.main()

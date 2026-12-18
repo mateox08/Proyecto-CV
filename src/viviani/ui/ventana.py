@@ -42,7 +42,12 @@ from PySide6.QtWidgets import (
 
 from viviani import tema, validacion
 from viviani.animacion import Animacion, salida_suave
-from viviani.formato import formatear_entero, formatear_radio
+from viviani.formato import (
+    formatear_cientifico,
+    formatear_entero,
+    formatear_radio,
+    partes_exponente,
+)
 from viviani.ui import estilos, sistema
 from viviani.ui.componentes import (
     BotonCalcular,
@@ -60,6 +65,7 @@ from viviani.ui.formula import (
     Fila,
     Formula,
     Fraccion,
+    Indices,
     Operador,
     Raiz,
     cuadrado,
@@ -96,11 +102,29 @@ def ecuacion_curva():
     )  # fmt: skip
 
 
+def _valor_formula(texto):
+    """Devuelve una caja Formula con exponente real si viene en notación científica."""
+    prefijo, exp, sufijo = partes_exponente(texto)
+    if not exp:
+        return t(texto, "valor")
+    partes = [t(prefijo, "valor"), Indices(t(""), arriba=t(exp, "valor"))]
+    if sufijo:
+        partes.append(t(sufijo, "valor"))
+    return Fila(*partes)
+
+
 def formula_perimetro(n, radio):
     """Las cuatro filas de la tarjeta Fórmula, con Δt y R actuales."""
     dt = (t("Δ"), var("t"))
-    delta = t(f"{2 * math.pi / n:.6f}", "valor") if n else t("—", "suave")
-    valor_r = t(formatear_radio(radio), "valor") if radio else t("—", "suave")
+    if n:
+        paso = 2 * math.pi / n
+        texto_dt = (
+            formatear_cientifico(paso, cifras=4) if paso < 1e-3 else f"{paso:.6f}"
+        )
+        delta = _valor_formula(texto_dt)
+    else:
+        delta = t("—", "suave")
+    valor_r = _valor_formula(formatear_radio(radio)) if radio else t("—", "suave")
     return (
         Fila(var("L"), t(" = "), Operador("∫", t("2π"), t("0"), apilado=False),
              var("R"), Espacio(0.12),
@@ -180,7 +204,7 @@ class VentanaPrincipal(QMainWindow):
         cuerpo.addWidget(self._columna_derecha)
         raiz.addLayout(cuerpo, 1)
 
-        self.creditos = PanelCreditos(fondo, self.sonidos)
+        self.creditos = PanelCreditos(fondo, self.sonidos, self._quieto)
         self.pulsos = CapaPulsos(fondo)
 
     def _crear_encabezado(self):
@@ -256,7 +280,13 @@ class VentanaPrincipal(QMainWindow):
         return centro
 
     def _crear_columna_derecha(self):
-        self.tarjeta_resultado = Tarjeta("02", "Resultado", "derecha")
+        self.boton_copiar = Chip(
+            "Copiar", descripcion="Copiar el resultado al portapapeles"
+        )
+        self.boton_copiar.setVisible(False)
+        self.tarjeta_resultado = Tarjeta(
+            "02", "Resultado", "derecha", extra=self.boton_copiar
+        )
         self.panel_resultado = PanelResultado(self.colores, self._quieto)
         self.tarjeta_resultado.contenido.addWidget(self.panel_resultado)
 
@@ -315,7 +345,9 @@ class VentanaPrincipal(QMainWindow):
 
     def resizeEvent(self, evento):
         super().resizeEvent(evento)
-        self.pulsos.setGeometry(self.centralWidget().rect())
+        rect_fondo = self.centralWidget().rect()
+        self.pulsos.setGeometry(rect_fondo)
+        self.creditos.setGeometry(rect_fondo)
         # Se espera a que los diseños terminen de acomodarse
         QTimer.singleShot(0, self._actualizar_zona_3d)
 
@@ -349,6 +381,7 @@ class VentanaPrincipal(QMainWindow):
 
     def _conectar(self):
         self.boton_calcular.clicked.connect(self.calcular_ahora)
+        self.boton_copiar.clicked.connect(self._copiar_resultado)
         self.boton_creditos.clicked.connect(self.sonidos.clic)
         self.boton_creditos.clicked.connect(self.creditos.abrir)
         for caja in (self.campo_radio, self.campo_n):
@@ -365,6 +398,12 @@ class VentanaPrincipal(QMainWindow):
         self._temporizador_progreso.setInterval(RETARDO_PROGRESO_MS)
         self._temporizador_progreso.timeout.connect(self._mostrar_progreso)
         self._progreso_visible = False
+
+        self._temporizador_copiado = QTimer(self, singleShot=True)
+        self._temporizador_copiado.setInterval(1600)
+        self._temporizador_copiado.timeout.connect(
+            lambda: self.boton_copiar.setText("Copiar")
+        )
 
         QShortcut(QKeySequence(Qt.Key.Key_Escape), self, self._al_pulsar_escape)
 
@@ -422,10 +461,22 @@ class VentanaPrincipal(QMainWindow):
         self._progreso_visible = False
         self.boton_calcular.establecer_progreso(None)
 
+    def _copiar_resultado(self):
+        resumen = self.panel_resultado.resumen_texto()
+        if not resumen:
+            return
+        self.sonidos.clic()
+        QApplication.clipboard().setText(resumen)
+        self.boton_copiar.setText("Copiado")
+        self._temporizador_copiado.start()
+
     def _al_terminar(self, resultado):
         self._ocultar_progreso()
-        animar = not sistema.reducir_movimiento()
+        animar = not self._quieto
         self.panel_resultado.mostrar_resultado(resultado, animar=animar)
+        self._temporizador_copiado.stop()
+        self.boton_copiar.setText("Copiar")
+        self.boton_copiar.setVisible(True)
         self.sonidos.resultado()
         self.grafica_3d.mostrar(resultado.radio)
         self.grafica_3d.enviar(entrante=False)
@@ -442,6 +493,8 @@ class VentanaPrincipal(QMainWindow):
 
     def _al_fallar(self, mensaje):
         self._ocultar_progreso()
+        self._temporizador_copiado.stop()
+        self.boton_copiar.setVisible(False)
         self.panel_resultado.mostrar_error(mensaje)
         self.sonidos.error()
 
@@ -497,6 +550,8 @@ class VentanaPrincipal(QMainWindow):
     # =====================================================================
     def closeEvent(self, evento):
         self._vigia_cursor.stop()
+        self._temporizador_progreso.stop()
+        self._temporizador_copiado.stop()
         QApplication.instance().removeEventFilter(self)
         self._calculo.cerrar()
         self.sonidos.cerrar()

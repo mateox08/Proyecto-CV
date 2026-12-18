@@ -29,7 +29,10 @@ from viviani.formato import (
     cifras_correctas,
     con_exponente,
     formatear_cientifico,
+    formatear_entero,
     formatear_medida,
+    formatear_radio,
+    partes_exponente,
     prefijo_comun,
 )
 from viviani.tema import con_alfa
@@ -56,6 +59,10 @@ class MedidorCifras(QWidget):
         self.cifras = 0.0  # puede ser fraccionario durante la animación
         self.setFixedHeight(40)
         self.setAccessibleName("Cifras correctas: sin calcular")
+        self.setToolTip(
+            "Con punto medio y una función suave y periódica, el error baja "
+            "rápido: unas 16 cifras correctas (el límite de float64) desde n ≈ 40."
+        )
 
     def establecer(self, cifras):
         self.cifras = cifras
@@ -135,6 +142,7 @@ class PanelResultado(QWidget):
             rejilla.setContentsMargins(0, 3, 0, 3)
             rejilla.addWidget(etiqueta_pequena(texto), 0, 0)
             valor = QLabel(SIN_VALOR)
+            valor.setTextFormat(Qt.TextFormat.RichText)
             valor.setFont(fuente(tema.FAMILIAS_TITULO, 13))
             derecha = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
             valor.setAlignment(derecha)
@@ -172,7 +180,9 @@ class PanelResultado(QWidget):
         self.banda_error.hide()
         for fila in self._filas:
             fila.show()
-        self.etiqueta_control.setText(f"{formatear_medida(r.referencia)} cm")
+        self.etiqueta_control.setText(
+            con_exponente(f"{formatear_medida(r.referencia)} cm")
+        )
         error_abs = f"{formatear_cientifico(r.error_absoluto)} cm"
         error_rel = f"{formatear_cientifico(r.error_relativo)} %"
         self.etiqueta_error_abs.setText(con_exponente(error_abs))
@@ -203,7 +213,12 @@ class PanelResultado(QWidget):
             mensaje = "No se pudo calcular: " + mensaje[:1].lower() + mensaje[1:]
         if "demasiado grande" in mensaje and "Pruebe" not in mensaje:
             mensaje += " Pruebe con un radio menor."
-        self.saltar_animacion()
+        self._animacion.cancelar()
+        self._resultado = None
+        self._tam_unidad = 18
+        self.etiqueta_perimetro.setFont(
+            fuente(tema.FAMILIAS_TITULO, 34, QFont.Weight.Light)
+        )
         self.etiqueta_perimetro.setText(SIN_VALOR)
         self.medidor.establecer(0)
         for etiqueta in (self.etiqueta_control, self.etiqueta_error_abs,
@@ -216,6 +231,24 @@ class PanelResultado(QWidget):
         self.banda_error.show()
         self.setAccessibleName(f"Resultado. {mensaje}")
 
+    def resumen_texto(self):
+        """Texto plano del último resultado, listo para copiar al portapapeles."""
+        r = self._resultado
+        if r is None:
+            return ""
+        return "\n".join(
+            [
+                f"Radio R: {formatear_radio(r.radio)} cm",
+                f"Subintervalos n: {formatear_entero(r.n)}",
+                f"Perímetro aproximado: {formatear_medida(r.perimetro)} cm",
+                f"Valor de control: {formatear_medida(r.referencia)} cm",
+                f"Error absoluto: {formatear_cientifico(r.error_absoluto)} cm",
+                f"Error relativo: {formatear_cientifico(r.error_relativo)} %",
+                f"Cifras correctas: {cifras_correctas(r.error_relativo)}"
+                f" de {CIFRAS_MAXIMAS}",
+            ]
+        )
+
     def esta_animando(self):
         return self._animacion.activa()
 
@@ -227,7 +260,9 @@ class PanelResultado(QWidget):
         r = self._resultado
         avance = salida_suave(ms / DURACION_CONTEO_MS)
         valor = self._inicio + (r.perimetro - self._inicio) * avance
-        self.etiqueta_perimetro.setText(self._html_perimetro(formatear_medida(valor)))
+        texto = formatear_medida(valor)
+        self._ajustar_fuente_perimetro(texto)
+        self.etiqueta_perimetro.setText(self._html_perimetro(texto))
         objetivo = cifras_correctas(r.error_relativo)
         llenado = salida_suave(ms / (DURACION_TOTAL_MS - 100))
         self.medidor.establecer(
@@ -242,19 +277,57 @@ class PanelResultado(QWidget):
         r = self._resultado
         self.medidor.establecer(cifras_correctas(r.error_relativo))
         texto = formatear_medida(r.perimetro)
-        coinciden = prefijo_comun(texto, formatear_medida(r.referencia))
-        self.etiqueta_perimetro.setText(self._html_perimetro(texto, coinciden))
+        self._ajustar_fuente_perimetro(texto)
+        referencia = formatear_medida(r.referencia)
+        self.etiqueta_perimetro.setText(self._html_perimetro(texto, referencia))
         for efecto in self._efectos:
             efecto.setEnabled(False)
 
-    def _html_perimetro(self, texto, coinciden=None):
+    def _ajustar_fuente_perimetro(self, texto):
+        """Reduce un poco la letra cuando el número es muy largo para no recortarse."""
+        largo = len(texto)
+        if largo >= 13:
+            puntos, unidad = 24, 14
+        elif largo >= 11:
+            puntos, unidad = 28, 16
+        else:
+            puntos, unidad = 34, 18
+        self._tam_unidad = unidad
+        self.etiqueta_perimetro.setFont(
+            fuente(tema.FAMILIAS_TITULO, puntos, QFont.Weight.Light)
+        )
+
+    def _html_perimetro(self, texto, referencia=None):
         """El número con las cifras correctas en el color del texto y el resto
-        en el color de aviso. Mientras cuenta (coinciden = None) va todo igual.
+        en el color de aviso. Los exponentes van como <sup> y solo se pintan
+        en aviso si difieren del valor de control.
         """
         c = self.colores
-        if coinciden is None:
-            coinciden = len(texto)
-        unidad = f'<span style="color:{c["texto_sec"]}; font-size:18pt"> cm</span>'
+        tam_unidad = getattr(self, "_tam_unidad", 18)
+        unidad = (
+            f'<span style="color:{c["texto_sec"]}; font-size:{tam_unidad}pt"> cm</span>'
+        )
+        prefijo, exp, _ = partes_exponente(texto)
+        if exp:
+            mantisa = prefijo[:-5]  # quita " × 10"
+            sufijo_html = " × 10<sup>"
+            if referencia is not None:
+                ref_pref, ref_exp, _ = partes_exponente(referencia)
+                ref_mantisa = ref_pref[:-5] if ref_exp else referencia
+                coinciden = prefijo_comun(mantisa, ref_mantisa)
+                exp_color = c["texto"] if exp == ref_exp else c["aviso"]
+            else:
+                coinciden = len(mantisa)
+                exp_color = c["texto"]
+            return (
+                f'<span style="color:{c["texto"]}">{mantisa[:coinciden]}</span>'
+                f'<span style="color:{c["aviso"]}">{mantisa[coinciden:]}</span>'
+                f'<span style="color:{exp_color}">{sufijo_html}{exp}</sup></span>'
+                f"{unidad}"
+            )
+        coinciden = (
+            len(texto) if referencia is None else prefijo_comun(texto, referencia)
+        )
         return (
             f'<span style="color:{c["texto"]}">{texto[:coinciden]}</span>'
             f'<span style="color:{c["aviso"]}">{texto[coinciden:]}</span>{unidad}'

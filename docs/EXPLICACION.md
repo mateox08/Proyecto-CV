@@ -95,11 +95,13 @@ una sola vez:
 
 ```python
 i = np.arange(inicio, fin)  # 0, 1, 2, ... (un bloque)
-f = radio * np.sqrt(1 + np.cos(T_INICIAL + (i + 0.5) * delta_t) ** 2)
-suma += float(np.sum(f))
+rapidez = np.sqrt(1 + np.cos(T_INICIAL + (i + 0.5) * delta_t) ** 2)
+suma_unit += float(np.sum(rapidez))
 ```
 
-Se avanza **por bloques de 1 000 000** por dos razones: no llenar la memoria
+Se acumula primero con `R = 1` y se multiplica por `R` al final: así no hay
+desbordamientos intermedios ni advertencias con radios enormes. Se avanza
+**por bloques de 1 000 000** por dos razones: no llenar la memoria
 y poder, entre un bloque y otro, avisar el progreso y preguntar si el usuario
 canceló (con Esc).
 
@@ -119,9 +121,10 @@ resultados se muestran siempre con punto decimal.
 ### 5.4 `formato.py`
 
 - `formatear_decimal(38.2016729)` → `38.201673`.
-- `formatear_cientifico(0.0003049)` → `3.049 × 10⁻⁴`, y `con_exponente`
-  lo convierte a `3.049 × 10<sup>−4</sup>` para mostrarlo en la ventana (la
-  fuente de Windows no tiene el signo menos en superíndice).
+- `formatear_cientifico(0.0003049)` → `3.049 × 10⁻⁴`, y `partes_exponente` /
+  `con_exponente` permiten dibujar exponentes reales (`<sup>` en HTML o a mano
+  en `QPainter`, porque la fuente de Windows no tiene el signo menos en
+  superíndice).
 - `formatear_entero(10000000)` → `10 000 000`.
 - `cifras_correctas(error_relativo)`: si el error relativo es 10⁻⁵, son 5
   cifras correctas. Con error 0 son 16, todo lo que cabe en un `float`.
@@ -180,13 +183,13 @@ por segundo y el `.exe` pesa menos.
 | `ventana.py` | La ventana principal: arma la distribución orbital (cuatro tarjetas alrededor de la esfera), conecta las dos gráficas y responde a los eventos. |
 | `componentes.py` | Piezas visuales: el cielo con estrellas que se encienden alrededor del cursor, las tarjetas de vidrio, las cajas de los datos, los chips, el botón Calcular (brilla y lo cruza un reflejo al acercar el cursor; se llena con el progreso) y la capa de pulsos (cada clic suelta una onda de luz). |
 | `formula.py` | Dibuja fórmulas matemáticas: integrales y sumas con sus límites, fracciones con raya, raíces y exponentes, cada pieza con el espacio que necesita (ver abajo). |
-| `resultado.py` | El panel del perímetro, el medidor de cifras correctas y los errores. |
+| `resultado.py` | El panel del perímetro (con ajuste de tamaño para números largos y exponentes reales), el medidor de cifras correctas, el botón **Copiar** y los errores. |
 | `estilos.py` | Convierte la paleta de `tema.py` en la hoja de estilos de Qt. |
 | `trabajador.py` | El hilo de cálculo y su cancelación. |
 | `sistema.py` | Pregunta a Windows si hay que reducir animaciones o agrandar el texto. |
 | `logo.py` | Dibuja el logo (la curva vista de frente, un "8"). Lo usan la pantalla de carga, el encabezado, los créditos y el icono del `.exe`. |
 | `carga.py` | La pantalla de carga: la curva se va trazando de t = 0 a t = 2π a medida que avanza la carga. |
-| `creditos.py` | La tarjeta de créditos: sólida, con el logo girando. Al abrir y cerrar se anima como una sola imagen (aparece y crece un poco), así solo se repinta su rectángulo. Los nombres están en las listas al inicio del archivo. |
+| `creditos.py` | La tarjeta de créditos: sólida, con el logo quieto. Al abrir y cerrar se anima como una sola imagen (aparece y crece un poco) y respeta la preferencia de reducir movimiento. Los nombres están en las listas al inicio del archivo. |
 
 Qt funciona con **señales**: un objeto "avisa" que algo pasó y otro "escucha".
 Por ejemplo, el hilo de cálculo emite la señal `terminado` con el resultado y
