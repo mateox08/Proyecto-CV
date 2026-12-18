@@ -156,8 +156,10 @@ apagan antes: por eso suena a **madera**. Hay cuatro sonidos:
 | Error | Dos golpes graves que bajan (fa-re). |
 | Créditos | Un "colchón" de aire (acorde la mayor con notas desafinadas 1.5 Hz, que respira) con un arpegio encima. |
 
-Se guardan como WAV en memoria y se reproducen con `winsound` (viene con
-Python en Windows) en un hilo propio para no detener la ventana.
+Se guardan como archivos WAV temporales al arrancar y en Windows se
+reproducen con `winsound` usando `SND_FILENAME | SND_ASYNC` (responde en
+menos de 1 ms e interrumpe al instante cualquier sonido largo anterior; en
+cambio `SND_MEMORY` bloquea más de un segundo por llamada).
 
 ### 5.7 `animacion.py` y `graficas/`
 
@@ -189,7 +191,7 @@ por segundo y el `.exe` pesa menos.
 | `sistema.py` | Pregunta a Windows si hay que reducir animaciones o agrandar el texto. |
 | `logo.py` | Dibuja el logo (la curva vista de frente, un "8"). Lo usan la pantalla de carga, el encabezado, los créditos y el icono del `.exe`. |
 | `carga.py` | La pantalla de carga: la curva se va trazando de t = 0 a t = 2π a medida que avanza la carga. |
-| `creditos.py` | La tarjeta de créditos: sólida, con el logo quieto. Al abrir y cerrar se anima como una sola imagen (aparece y crece un poco) y respeta la preferencia de reducir movimiento. Los nombres están en las listas al inicio del archivo. |
+| `creditos.py` | La tarjeta de créditos: sólida, con estética de placa orbital (astrolabio estático tras el logo quieto, escuadras en las esquinas, fichas con monograma en cuadrícula 2×2 para los integrantes y ficha destacada para la profesora). Al abrir y cerrar se anima como una sola imagen y respeta la preferencia de reducir movimiento. Los nombres están en las listas al inicio del archivo. |
 
 Qt funciona con **señales**: un objeto "avisa" que algo pasó y otro "escucha".
 Por ejemplo, el hilo de cálculo emite la señal `terminado` con el resultado y

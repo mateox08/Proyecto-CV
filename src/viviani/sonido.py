@@ -10,8 +10,11 @@ guardan como archivos WAV en memoria y se hacen sonar en un hilo aparte para
 que la ventana nunca se congele.
 """
 
+import atexit
 import io
+import os
 import queue
+import tempfile
 import threading
 import time
 import wave
@@ -27,7 +30,7 @@ except ImportError:  # pragma: no cover - depende del sistema operativo
 
 FRECUENCIA_MUESTREO = 44_100  # muestras por segundo
 TIEMPO_FUNDIDO_FINAL = 0.005  # s: bajada lineal a cero al final de cada nota
-ESPERA_ANTIREPETICION = 0.150  # s: el mismo sonido no se repite antes de esto
+ESPERA_ANTIREPETICION = 0.060  # s: evita dobles disparos sin frenar clics rápidos
 ESPERA_COLA = 0.1  # s: cada cuánto el hilo revisa si debe terminar
 
 # Timbres: listas de (múltiplo de la frecuencia, nivel en dB).
@@ -161,19 +164,30 @@ def sintetizar_creditos():
 
 
 def _reproducir_con_winsound(datos_wav):
-    """Hace sonar el WAV y espera a que termine (por eso se llama desde un hilo).
-
-    `SND_MEMORY` toma los bytes directamente; no se puede combinar con
-    `SND_ASYNC`, así que la llamada bloquea hasta el final del sonido.
-    """
+    """Reproduce WAV desde memoria (respaldo si no se usan archivos temporales)."""
     if winsound is not None:
         winsound.PlaySound(datos_wav, winsound.SND_MEMORY | winsound.SND_NODEFAULT)
+
+
+def _reproducir_archivo_async(ruta_wav):
+    """Reproduce el WAV sin bloquear ni esperar a que acabe el sonido anterior.
+
+    En Windows 11, `SND_MEMORY` bloquea más de un segundo por llamada al abrir
+    el dispositivo; `SND_FILENAME | SND_ASYNC` responde en menos de 1 ms e
+    interrumpe al instante cualquier sonido largo (como `creditos`).
+    """
+    if winsound is not None:
+        winsound.PlaySound(
+            ruta_wav,
+            winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT,
+        )
 
 
 class Sonidos:
     """Reproduce los sonidos sin bloquear la interfaz ni lanzar errores."""
 
     def __init__(self, reproductor=None):
+        self._usa_async_archivo = reproductor is None and winsound is not None
         self._reproductor = reproductor or _reproducir_con_winsound
         # Los WAV se fabrican una sola vez, al arrancar.
         self._datos = {
@@ -185,14 +199,32 @@ class Sonidos:
         # Para cada sonido, cuándo se pidió por última vez (antirrepetición).
         self._ultimo_instante = {}
         self._cerrado = threading.Event()
-        # maxsize=1: si ya hay un sonido esperando, el nuevo se descarta
-        # y nunca se acumulan sonidos atrasados.
-        self._cola = queue.Queue(maxsize=1)
-        # Un hilo propio porque PlaySound espera a que acabe el sonido; si lo
-        # llamáramos desde la ventana, ésta se congelaría esos milisegundos.
-        # Es "demonio": si algo falla, no impide que el programa se cierre.
-        self._hilo = threading.Thread(target=self._trabajar, daemon=True)
-        self._hilo.start()
+        self._directorio_tmp = None
+        self._rutas = {}
+        self._cola = None
+        self._hilo = None
+
+        if self._usa_async_archivo:
+            try:
+                self._directorio_tmp = tempfile.TemporaryDirectory(
+                    prefix="viviani_sonido_"
+                )
+                for nombre, datos in self._datos.items():
+                    ruta = os.path.join(self._directorio_tmp.name, f"{nombre}.wav")
+                    with open(ruta, "wb") as archivo:
+                        archivo.write(datos)
+                    self._rutas[nombre] = ruta
+                atexit.register(self.cerrar)
+            except Exception:  # noqa: BLE001 - sin carpeta temporal, usar memoria
+                self._limpiar_tmp()
+                self._usa_async_archivo = False
+
+        if not self._usa_async_archivo:
+            # Respaldo con hilo (usado también por las pruebas con reproductor falso).
+            # maxsize=1: si ya hay un sonido esperando, el nuevo se descarta.
+            self._cola = queue.Queue(maxsize=1)
+            self._hilo = threading.Thread(target=self._trabajar, daemon=True)
+            self._hilo.start()
 
     def clic(self):
         self._pedir("clic")
@@ -207,16 +239,36 @@ class Sonidos:
         self._pedir("creditos")
 
     def cerrar(self):
-        """Detiene el hilo. Se puede llamar varias veces."""
+        """Detiene el sonido y libera recursos. Se puede llamar varias veces."""
+        if self._cerrado.is_set():
+            return
         self._cerrado.set()
         self._cortar_sonido_actual()
-        if self._hilo.is_alive() and self._hilo is not threading.current_thread():
+        if (
+            self._hilo is not None
+            and self._hilo.is_alive()
+            and self._hilo is not threading.current_thread()
+        ):
             self._hilo.join(timeout=0.5)
+        self._limpiar_tmp()
+        try:
+            atexit.unregister(self.cerrar)
+        except Exception:  # noqa: BLE001
+            pass
 
     # -- piezas internas ----------------------------------------------------
 
+    def _limpiar_tmp(self):
+        if self._directorio_tmp is not None:
+            try:
+                self._directorio_tmp.cleanup()
+            except OSError:
+                pass
+            self._directorio_tmp = None
+            self._rutas.clear()
+
     def _pedir(self, nombre):
-        """Encola el sonido si corresponde; nunca bloquea ni lanza errores."""
+        """Reproduce o encola el sonido; nunca bloquea ni lanza errores."""
         try:
             if self._cerrado.is_set():
                 return
@@ -225,7 +277,10 @@ class Sonidos:
             if anterior is not None and ahora - anterior < ESPERA_ANTIREPETICION:
                 return
             self._ultimo_instante[nombre] = ahora
-            self._cola.put_nowait(self._datos[nombre])
+            if self._usa_async_archivo:
+                _reproducir_archivo_async(self._rutas[nombre])
+            else:
+                self._cola.put_nowait(self._datos[nombre])
         except queue.Full:
             pass  # ya hay un sonido esperando: éste se descarta
         except Exception:  # noqa: BLE001 - el sonido nunca debe romper la app

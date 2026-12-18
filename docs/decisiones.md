@@ -349,3 +349,8 @@ Segunda revisión (2026-11-21):
   - `GraficaCurva3D` conserva el tiempo acumulado al ocultar/mostrar la ventana y limpia los hilos cuando termina el destello.
   - `PanelCreditos` acompaña el redimensionado de la ventana y respeta "reducir movimiento".
   - `app.py` registra `__version__ = "4.0.0"` y protege el acceso a `primaryScreen()`.
+
+### Revisión v4.1 (2026-12-18)
+
+- **Sonido sin latencia (`sonido.py`):** en Windows 11, `winsound.PlaySound(..., SND_MEMORY)` bloqueaba ~1.2 s por llamada. Se cambia a archivos WAV temporales creados al arrancar y reproducidos con `SND_FILENAME | SND_ASYNC | SND_NODEFAULT` (~0.2 ms, interrupción inmediata de sonidos largos) y `ESPERA_ANTIREPETICION = 0.060 s`. El modo con hilo/cola se mantiene como respaldo y para pruebas con reproductor simulado.
+- **Créditos rediseñados (`ui/creditos.py`):** tarjeta sólida opaca de `472 × 552` con estética de placa orbital (astrolabio estático tras el logo quieto, escuadras de esquina, separador con punto doble rojo, secciones `01 EQUIPO` en cuadrícula 2×2 con monogramas y `02 CÁTEDRA` destacada).

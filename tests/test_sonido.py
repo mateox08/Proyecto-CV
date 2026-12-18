@@ -161,6 +161,37 @@ class PruebasSonidos(unittest.TestCase):
             time.sleep(0.005)
         self.assertEqual(len(intentos), 2)
 
+    def test_modo_async_archivo_crea_y_limpia_temporales(self):
+        import os
+        from unittest import mock
+
+        class WinsoundFalso:
+            SND_FILENAME = 1
+            SND_ASYNC = 2
+            SND_NODEFAULT = 4
+            SND_PURGE = 8
+
+            def __init__(self):
+                self.llamadas = []
+
+            def PlaySound(self, ruta, banderas):
+                self.llamadas.append((ruta, banderas))
+
+        falso = WinsoundFalso()
+        with mock.patch.object(sonido, "winsound", falso):
+            s = sonido.Sonidos()
+            carpeta = s._directorio_tmp.name
+            self.assertTrue(os.path.isdir(carpeta))
+            self.assertTrue(os.path.isfile(s._rutas["clic"]))
+            s.clic()
+            self.assertEqual(len(falso.llamadas), 1)
+            ruta, banderas = falso.llamadas[0]
+            self.assertTrue(ruta.endswith("clic.wav"))
+            self.assertTrue(banderas & WinsoundFalso.SND_ASYNC)
+            self.assertTrue(banderas & WinsoundFalso.SND_FILENAME)
+            s.cerrar()
+            self.assertFalse(os.path.exists(carpeta))
+
 
 if __name__ == "__main__":
     unittest.main()
