@@ -1,6 +1,6 @@
 """Ventana principal: une los campos, el resultado y las dos gráficas.
 
-La ventana NO calcula, ni dibuja gráficas, ni fabrica sonidos: recibe esas
+    La ventana NO calcula ni dibuja gráficas: recibe esas
 piezas ya hechas en el constructor (ver app.py) y solo coordina:
 
     escribir R y n -> validar -> calcular en un hilo -> mostrar -> animar
@@ -153,7 +153,7 @@ class Logo(QWidget):
 
 
 class VentanaPrincipal(QMainWindow):
-    def __init__(self, grafica_3d, grafica_riemann, sonidos, calcular):
+    def __init__(self, grafica_3d, grafica_riemann, calcular):
         super().__init__()
         self.setWindowTitle("Perímetro de la Ventana de Viviani")
         self.setMinimumSize(1100, 720)
@@ -162,7 +162,6 @@ class VentanaPrincipal(QMainWindow):
 
         self.grafica_3d = grafica_3d
         self.grafica_riemann = grafica_riemann
-        self.sonidos = sonidos
         self._calcular = calcular
         self._calculo = GestorTareas(self)
         self._quieto = sistema.reducir_movimiento()
@@ -204,7 +203,7 @@ class VentanaPrincipal(QMainWindow):
         cuerpo.addWidget(self._columna_derecha)
         raiz.addLayout(cuerpo, 1)
 
-        self.creditos = PanelCreditos(fondo, self.sonidos, self._quieto)
+        self.creditos = PanelCreditos(fondo, self._quieto)
         self.pulsos = CapaPulsos(fondo)
 
     def _crear_encabezado(self):
@@ -382,7 +381,6 @@ class VentanaPrincipal(QMainWindow):
     def _conectar(self):
         self.boton_calcular.clicked.connect(self.calcular_ahora)
         self.boton_copiar.clicked.connect(self._copiar_resultado)
-        self.boton_creditos.clicked.connect(self.sonidos.clic)
         self.boton_creditos.clicked.connect(self.creditos.abrir)
         for caja in (self.campo_radio, self.campo_n):
             caja.returnPressed.connect(self.calcular_ahora)
@@ -418,7 +416,6 @@ class VentanaPrincipal(QMainWindow):
         QApplication.instance().installEventFilter(self)
 
     def _cambiar_capa(self, clave, visible):
-        self.sonidos.clic()
         self.grafica_3d.establecer_capa(clave, visible)
 
     def _actualizar_formula(self):
@@ -433,14 +430,12 @@ class VentanaPrincipal(QMainWindow):
         radio = self.bloque_r.validar_y_mostrar()
         n = self.bloque_n.validar_y_mostrar()
         if radio is None or n is None:
-            self.sonidos.error()
             primero = self.campo_radio if radio is None else self.campo_n
             primero.setFocus()
             primero.selectAll()
             return
 
         self._saltar_animaciones()
-        self.sonidos.clic()
         self.grafica_3d.enviar(entrante=True)
         self._calculo.lanzar(
             lambda progreso, cancelado: self._calcular(radio, n, progreso, cancelado)
@@ -465,7 +460,6 @@ class VentanaPrincipal(QMainWindow):
         resumen = self.panel_resultado.resumen_texto()
         if not resumen:
             return
-        self.sonidos.clic()
         QApplication.clipboard().setText(resumen)
         self.boton_copiar.setText("Copiado")
         self._temporizador_copiado.start()
@@ -477,7 +471,6 @@ class VentanaPrincipal(QMainWindow):
         self._temporizador_copiado.stop()
         self.boton_copiar.setText("Copiar")
         self.boton_copiar.setVisible(True)
-        self.sonidos.resultado()
         self.grafica_3d.mostrar(resultado.radio)
         self.grafica_3d.enviar(entrante=False)
         self.grafica_3d.barrer(resultado.barras_inicio + resultado.barras_ancho / 2)
@@ -496,7 +489,6 @@ class VentanaPrincipal(QMainWindow):
         self._temporizador_copiado.stop()
         self.boton_copiar.setVisible(False)
         self.panel_resultado.mostrar_error(mensaje)
-        self.sonidos.error()
 
     # =====================================================================
     # Animaciones, teclado y mouse
@@ -554,5 +546,4 @@ class VentanaPrincipal(QMainWindow):
         self._temporizador_copiado.stop()
         QApplication.instance().removeEventFilter(self)
         self._calculo.cerrar()
-        self.sonidos.cerrar()
         super().closeEvent(evento)

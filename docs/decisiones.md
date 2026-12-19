@@ -354,3 +354,18 @@ Segunda revisión (2026-11-21):
 
 - **Sonido sin latencia (`sonido.py`):** en Windows 11, `winsound.PlaySound(..., SND_MEMORY)` bloqueaba ~1.2 s por llamada. Se cambia a archivos WAV temporales creados al arrancar y reproducidos con `SND_FILENAME | SND_ASYNC | SND_NODEFAULT` (~0.2 ms, interrupción inmediata de sonidos largos) y `ESPERA_ANTIREPETICION = 0.060 s`. El modo con hilo/cola se mantiene como respaldo y para pruebas con reproductor simulado.
 - **Créditos rediseñados (`ui/creditos.py`):** tarjeta sólida opaca de `472 × 552` con estética de placa orbital (astrolabio estático tras el logo quieto, escuadras de esquina, separador con punto doble rojo, secciones `01 EQUIPO` en cuadrícula 2×2 con monogramas y `02 CÁTEDRA` destacada).
+
+---
+
+## ADR-004: Versión 4.2, sin sonidos y créditos compactos
+
+| Campo | Valor |
+|---|---|
+| Estado | Aceptada |
+| Fecha | 2026-12-19 |
+| Rama | `v4.2` |
+
+### Cambios principales
+
+- **Se eliminan todos los sonidos:** se borra `sonido.py` y su prueba, y se quitan el parámetro, las llamadas y el cierre de `Sonidos` de `app.py`, `ventana.py`, `creditos.py` y `tests/test_ventana.py`. No queda código muerto relacionado con audio.
+- **Créditos compactos (`ui/creditos.py`):** la tarjeta pasa de `472 × 552` a `400 × 352`. Se quitan el logo, el título, los encabezados `01 EQUIPO` y `02 CÁTEDRA` y la pista de teclado; arriba solo queda `VERSIÓN 4.2.0`. Los monogramas centran la tinta exacta de las iniciales con `QFontMetricsF.tightBoundingRect`.

@@ -6,7 +6,7 @@ mediante una suma de Riemann de la función subintegral de la longitud de arco.
 
 Hay dos versiones que hacen el mismo cálculo:
 
-- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 4, con
+- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 4.2, con
   distribución orbital: la curva gira en 3D sobre la esfera y el cilindro que
   la generan, rodeada por un anillo al que se atan cuatro tarjetas (datos,
   fórmula, resultado y suma de Riemann). Al calcular, los rectángulos crecen
@@ -137,6 +137,7 @@ carpeta temporal cada vez que se abre.
 | 3.0 | etiqueta `v3.0` | Distribución orbital con tarjetas de vidrio; tema plateado; sin matplotlib (todo con QPainter); cilindro, cometa y puntos de muestra en 3D enlazados con Riemann; fórmulas bien dibujadas; cifras correctas; pulsos de luz; sonidos de marimba |
 | 4.0 | etiqueta `v4.0` | Estabilidad numérica con radios extremos (sin desbordes intermedios); exponentes reales `<sup>` y con `QPainter` en resultados, fórmula y gráficas; botón **Copiar**; ajuste automático del tamaño del perímetro; nitidez HiDPI del fondo y la escena 3D; marcas simbólicas (`−R`, `R/2`, `R`) en radios científicos; orden de profundidad de los puntos de muestra; correcciones en créditos, pausa/reanudación de la órbita y validación |
 | 4.1 | etiqueta `v4.1` | Sonidos sin latencia (`SND_FILENAME \| SND_ASYNC` con WAV temporales, ~0.2 ms frente a ~1.2 s con `SND_MEMORY`) y rediseño orbital de la pantalla de créditos (astrolabio estático, fichas 2×2 con monograma y ficha destacada de cátedra) |
+| 4.2 | etiqueta `v4.2` | Se eliminan todos los sonidos; pantalla de créditos más compacta: sin logo, título, encabezados de sección ni pista de teclado, solo la versión, los integrantes y la profesora, con monogramas centrados |
 
 Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 (y `git checkout main` para regresar).
@@ -148,7 +149,7 @@ Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 | `perimetro_viviani.py` | Núcleo matemático y versión de consola |
 | `test_perimetro_viviani.py` | Pruebas del núcleo |
 | `viviani_app.py` | Lanzador de la aplicación de escritorio |
-| `src/viviani/` | Código de la aplicación (cálculo, gráficas, sonido, interfaz) |
+| `src/viviani/` | Código de la aplicación (cálculo, gráficas, interfaz) |
 | `tests/` | Pruebas de la aplicación |
 | `scripts/` | `ejecutar.ps1`, `construir.ps1` y `generar_icono.py` |
 | `docs/EXPLICACION.md` | Cómo está organizado el código, en lenguaje sencillo |

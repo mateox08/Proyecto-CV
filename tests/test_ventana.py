@@ -1,4 +1,4 @@
-"""Prueba de humo de la ventana completa (sin abrirla en pantalla ni sonar)."""
+"""Prueba de humo de la ventana completa (sin abrirla en pantalla)."""
 
 import unittest
 
@@ -7,7 +7,6 @@ from PySide6.QtWidgets import QApplication
 
 from viviani.calculo import calcular
 from viviani.graficas import GraficaCurva3D, GraficaRiemann
-from viviani.sonido import Sonidos
 from viviani.tema import paleta
 from viviani.ui.ventana import VentanaPrincipal, paso_de_n
 
@@ -16,11 +15,9 @@ APP = QApplication.instance() or QApplication([])
 
 class PruebasVentana(unittest.TestCase):
     def setUp(self):
-        self.sonidos = Sonidos(reproductor=lambda _datos: None)
         self.ventana = VentanaPrincipal(
             GraficaCurva3D(paleta(), reducir_movimiento=True),
             GraficaRiemann(paleta()),
-            self.sonidos,
             calcular,
         )
         self.addCleanup(self.cerrar_ventana)

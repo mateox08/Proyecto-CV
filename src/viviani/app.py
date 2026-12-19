@@ -4,7 +4,6 @@ Cada pieza vive en su propio módulo y no conoce a las demás:
 
     calculo   -> hace la suma de Riemann (no sabe nada de ventanas)
     graficas  -> dibujan (no saben quién las llama)
-    sonido    -> hace sonar los avisos
     ui        -> la ventana: recibe todo lo anterior ya construido
 
 Arranque por etapas: primero se muestra la pantalla de carga (solo necesita
@@ -34,15 +33,10 @@ def crear_ventana(avisar=None):
     """
     avisar = avisar or (lambda _fraccion, _texto: None)
 
-    avisar(0.15, "Preparando el cálculo…")
+    avisar(0.20, "Preparando el cálculo…")
     from viviani.calculo import calcular
 
-    avisar(0.35, "Afinando los sonidos…")
-    from viviani.sonido import Sonidos
-
-    sonidos = Sonidos()  # los sonidos siempre están activos
-
-    avisar(0.55, "Preparando las gráficas…")
+    avisar(0.50, "Preparando las gráficas…")
     from viviani.graficas import GraficaCurva3D, GraficaRiemann
 
     avisar(0.75, "Armando la ventana…")
@@ -53,7 +47,6 @@ def crear_ventana(avisar=None):
         # Si Windows tiene las animaciones desactivadas, la curva no gira
         grafica_3d=GraficaCurva3D(colores, sistema.reducir_movimiento()),
         grafica_riemann=GraficaRiemann(colores, sistema.factor_de_texto()),
-        sonidos=sonidos,
         calcular=calcular,
     )
     avisar(0.90, "Dibujando…")
