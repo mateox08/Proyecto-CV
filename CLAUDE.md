@@ -41,7 +41,7 @@ Run everything from the repo root with the venv interpreter (`.venv\Scripts\pyth
 
 **Startup** (`src/viviani/app.py`).
 - `main()` shows the `PantallaCarga` splash first.
-- `crear_ventana(avisar)` then imports numpy, builds the sounds, the charts and the window in stages, updating the splash (the curve traces itself as a progress bar). This keeps the first paint fast.
+- `crear_ventana(avisar)` then imports numpy, builds the charts and the window in stages, updating the splash (the curve traces itself as a progress bar). This keeps the first paint fast.
 - Keep heavy imports lazy, inside `crear_ventana`, not at module top level. Anything the splash imports (`animacion.py`, `ui/logo.py`, `tema.py`) must stay Qt-only (no numpy). Importing `viviani.graficas` pulls numpy through its `__init__`.
 - There is no matplotlib anywhere: both charts are drawn by hand with `QPainter`.
 
@@ -53,7 +53,6 @@ Run everything from the repo root with the venv interpreter (`.venv\Scripts\pyth
 - The window computes the free area between the columns and each card's anchor point (`Tarjeta.ancla()`). It passes both to `GraficaCurva3D.establecer_zona(zona, anclas)`: the sphere is centered in the area and the orbit ring is tied to each card with a tether. Call it again whenever the layout changes.
 - Minimum size is 1100×720. Check 1536×793 (1080p at 125 %) and 1100×720 after layout changes.
 - Every mouse press anywhere in the window spawns a small light pulse (`CapaPulsos`, a mouse-transparent overlay on top of everything). The app-level event filter sees a press once per widget in the propagation chain, so it dedupes by event timestamp.
-- Every button plays `sonidos.clic()` (the user likes that sound).
 
 **3D curve.** Drawn by hand with `QPainter`. Sphere radius is 0.33 of the free area's side so the orbit ring (`ORBITA` = 1.45 R) fits.
 - Orbit: ring with rotating instrument ticks, a satellite, tethers to the cards and a flash that travels along them (`enviar(entrante)`); while that flash runs the partial repaint region also covers the tethers.
@@ -74,11 +73,10 @@ Run everything from the repo root with the venv interpreter (`.venv\Scripts\pyth
 - Exponents in results are rendered as HTML `<sup>`, because Segoe UI Variable lacks the superscript minus.
 
 **Credits panel** (`ui/creditos.py`).
-- A solid card with a static logo (no glass, no blur, no veil, no spinning: the user asked to remove them). An invisible full-window layer only catches the click outside the card to close it.
-- The card content lives in an opaque `_Cuerpo` (`WA_OpaquePaintEvent`), so the spinning logo repaints without forcing Qt to repaint the 3D scene underneath.
+- A compact solid card (400×352) with no logo, title, section headings or keyboard hint: only the version, the 2×2 member cards, the professor card and the Cerrar button (no glass, no blur, no veil: the user asked to remove them). An invisible full-window layer only catches the click outside the card to close it.
+- Monogram initials are centered by their exact ink box with `QFontMetricsF.tightBoundingRect`.
+- The card content lives in an opaque `_Cuerpo` (`WA_OpaquePaintEvent`), so repaints inside it don't force Qt to repaint the 3D scene underneath.
 - Open/close fade: the card is snapshotted (`_Tarjeta.fotografiar`) and drawn as one pixmap with opacity and 96→100 % scale; only the card rect repaints. Don't use a `QGraphicsOpacityEffect` on a full-window panel, and when drawing pixmaps with a source rect remember it is in device pixels (that bug enlarged everything at 125 %).
-
-**Sounds** (`sonido.py`). Four marimba-like sounds (clic, resultado, error, creditos with an air pad) synthesized with numpy at startup and played by `winsound` on one daemon thread. Always on: there is no toggle.
 
 **Packaging** (`viviani.spec`).
 - The build mode is chosen with the env var `VIVIANI_MODO` (`onedir` or `onefile`).

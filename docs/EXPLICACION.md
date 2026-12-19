@@ -18,7 +18,7 @@ rectángulos (suma de Riemann) y la compara con un valor de control conocido.
 | Programa | Cómo se ejecuta | Para qué sirve |
 |---|---|---|
 | Consola | `python perimetro_viviani.py` | Versión mínima, sin librerías externas. Es el **núcleo matemático**. |
-| Ventana | `python viviani_app.py` (o el `.exe`) | Lo mismo, con gráficas, animación y sonido. |
+| Ventana | `python viviani_app.py` (o el `.exe`) | Lo mismo, con gráficas y animación. |
 
 La versión de ventana **no vuelve a inventar la matemática**: toma de
 `perimetro_viviani.py` las constantes (el intervalo, el máximo de n y el valor
@@ -36,7 +36,6 @@ src/viviani/
   validacion.py    Revisa lo que el usuario escribe en R y n
   formato.py       Escribe los números (punto decimal, 10⁻⁴, cifras correctas)
   tema.py          Los colores (un solo tema, plateado) y las fuentes
-  sonido.py        Fabrica y reproduce los cuatro sonidos
   animacion.py     El reloj de todas las animaciones
   graficas/        Las dos gráficas (curva 3D y suma de Riemann)
   ui/              La ventana y sus controles
@@ -48,7 +47,7 @@ scripts/           Atajos para ejecutar y para construir el .exe
 ```
 
 Regla que se cumple en todo el proyecto: **las piezas de arriba no conocen a
-las de abajo**. `calculo.py`, `validacion.py`, `formato.py` y `sonido.py` no
+las de abajo**. `calculo.py`, `validacion.py` y `formato.py` no
 saben que existe una ventana; por eso se pueden probar solas y explicar por
 separado.
 
@@ -71,7 +70,6 @@ separado.
 6. **`graficas/`** hace el **barrido**: en la gráfica de Riemann los
    rectángulos crecen uno tras otro y, al mismo ritmo, en la curva 3D aparecen
    los puntos r(tᵢ) con un cometa que los va recorriendo.
-7. **`sonido.py`** hace sonar el acorde de marimba de "resultado listo".
 
 Mientras tanto, en la órbita alrededor de la esfera, un destello viaja por
 los hilos: de la tarjeta de datos a la esfera al calcular, y de la esfera a
@@ -141,27 +139,7 @@ transparencia para dibujar) y `razon_de_contraste`, la fórmula de
 accesibilidad WCAG. Una prueba automática comprueba que todo texto tenga
 contraste suficiente (4.5 a 1).
 
-### 5.6 `sonido.py`
-
-Un sonido digital es una lista de números. Cada nota es una suma de senos
-(con numpy) a la que se le da forma con una **envolvente** (sube rápido, baja
-como e^(−t/τ), y se apaga al final para que no haga "clic"). Una barra de
-marimba vibra con parciales 1, 3.93 y 9.2 veces la nota, y los agudos se
-apagan antes: por eso suena a **madera**. Hay cuatro sonidos:
-
-| Sonido | Qué es |
-|---|---|
-| Clic | Un golpe corto de madera al pulsar cualquier botón (Calcular, Créditos, Cerrar, las capas). |
-| Resultado | Acorde mayor de marimba que sube (do-mi-sol-do). |
-| Error | Dos golpes graves que bajan (fa-re). |
-| Créditos | Un "colchón" de aire (acorde la mayor con notas desafinadas 1.5 Hz, que respira) con un arpegio encima. |
-
-Se guardan como archivos WAV temporales al arrancar y en Windows se
-reproducen con `winsound` usando `SND_FILENAME | SND_ASYNC` (responde en
-menos de 1 ms e interrumpe al instante cualquier sonido largo anterior; en
-cambio `SND_MEMORY` bloquea más de un segundo por llamada).
-
-### 5.7 `animacion.py` y `graficas/`
+### 5.6 `animacion.py` y `graficas/`
 
 `animacion.py` tiene el reloj de **todas** las animaciones. No cuenta
 cuadros: en cada cuadro mira **cuánto tiempo real ha pasado** y dibuja lo que
@@ -178,7 +156,7 @@ Las dos gráficas se dibujan **a mano con QPainter** (líneas, rectángulos,
 degradados), sin matplotlib: así arrancan más rápido, se animan a 60 cuadros
 por segundo y el `.exe` pesa menos.
 
-### 5.8 `ui/`
+### 5.7 `ui/`
 
 | Archivo | Qué contiene |
 |---|---|
@@ -189,9 +167,9 @@ por segundo y el `.exe` pesa menos.
 | `estilos.py` | Convierte la paleta de `tema.py` en la hoja de estilos de Qt. |
 | `trabajador.py` | El hilo de cálculo y su cancelación. |
 | `sistema.py` | Pregunta a Windows si hay que reducir animaciones o agrandar el texto. |
-| `logo.py` | Dibuja el logo (la curva vista de frente, un "8"). Lo usan la pantalla de carga, el encabezado, los créditos y el icono del `.exe`. |
+| `logo.py` | Dibuja el logo (la curva vista de frente, un "8"). Lo usan la pantalla de carga, el encabezado y el icono del `.exe`. |
 | `carga.py` | La pantalla de carga: la curva se va trazando de t = 0 a t = 2π a medida que avanza la carga. |
-| `creditos.py` | La tarjeta de créditos: sólida, con estética de placa orbital (astrolabio estático tras el logo quieto, escuadras en las esquinas, fichas con monograma en cuadrícula 2×2 para los integrantes y ficha destacada para la profesora). Al abrir y cerrar se anima como una sola imagen y respeta la preferencia de reducir movimiento. Los nombres están en las listas al inicio del archivo. |
+| `creditos.py` | La tarjeta de créditos: sólida y compacta, con estética de placa orbital (aurora tenue, escuadras en las esquinas, la versión arriba, fichas con monograma en cuadrícula 2×2 para los integrantes y ficha destacada para la profesora). Al abrir y cerrar se anima como una sola imagen y respeta la preferencia de reducir movimiento. Los nombres están en las listas al inicio del archivo. |
 
 Qt funciona con **señales**: un objeto "avisa" que algo pasó y otro "escucha".
 Por ejemplo, el hilo de cálculo emite la señal `terminado` con el resultado y
@@ -199,14 +177,14 @@ la ventana, que la estaba escuchando, lo muestra. Igual con las gráficas: la
 de Riemann emite `t_resaltado(t)` al mover el mouse y la curva 3D, que la
 escucha, señala ese punto.
 
-### 5.9 `app.py`
+### 5.8 `app.py`
 
 Crea cada pieza y se las entrega a la ventana. Es el único archivo que conoce
 a todas.
 
 Arranca por etapas: primero muestra la pantalla de carga (que solo necesita
-Qt, así aparece de inmediato) y después importa numpy, fabrica los sonidos y
-arma las gráficas, avisando cada paso en esa pantalla. Por eso esos `import`
+Qt, así aparece de inmediato) y después importa numpy y arma las gráficas,
+avisando cada paso en esa pantalla. Por eso esos `import`
 están dentro de la función `crear_ventana` y no al principio del archivo.
 
 ## 6. Cosas que conviene saber explicar
@@ -274,9 +252,8 @@ python -m unittest -v
 Las pruebas revisan, entre otras cosas: que L/R sea 7.640395578; que
 `calculo.py` y `suma_de_riemann` coincidan; cada mensaje de validación; el
 formato de los números y las cifras correctas; el contraste de los colores;
-que la curva esté sobre la esfera y el cilindro y que ‖r′(t)‖ = f(t)/R; los
-sonidos (duración y volumen); y que la ventana completa calcule y muestre un
-resultado sin errores.
+que la curva esté sobre la esfera y el cilindro y que ‖r′(t)‖ = f(t)/R; y que
+la ventana completa calcule y muestre un resultado sin errores.
 
 ## 8. Teclado
 

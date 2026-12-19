@@ -15,6 +15,9 @@
 > (dibujada con QPainter) y no se arrastra; números con punto decimal. Los
 > colores y fuentes vigentes están en `src/viviani/tema.py`.
 
+> **Nota (2026-12-19, versión 4.2):** se eliminaron todos los sonidos de la
+> aplicación; las menciones a audio en este documento son históricas.
+
 Documento para implementar la interfaz en paralelo. Stack: PySide6-Essentials + matplotlib + numpy + `winsound` (ver `docs/decisiones.md`).
 
 Unidades: **DIP** = píxel independiente del dispositivo (píxel lógico de Qt). A 100 % de escala, 1 DIP = 1 px; a 125 %, 1 DIP = 1,25 px. **pt** = punto tipográfico (1 pt = 1,333 DIP a 96 ppp).
