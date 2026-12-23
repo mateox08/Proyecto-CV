@@ -369,3 +369,58 @@ Segunda revisión (2026-11-21):
 
 - **Se eliminan todos los sonidos:** se borra `sonido.py` y su prueba, y se quitan el parámetro, las llamadas y el cierre de `Sonidos` de `app.py`, `ventana.py`, `creditos.py` y `tests/test_ventana.py`. No queda código muerto relacionado con audio.
 - **Créditos compactos (`ui/creditos.py`):** la tarjeta pasa de `472 × 552` a `400 × 352`. Se quitan el logo, el título, los encabezados `01 EQUIPO` y `02 CÁTEDRA` y la pista de teclado; arriba solo queda `VERSIÓN 4.2.0`. Los monogramas centran la tinta exacta de las iniciales con `QFontMetricsF.tightBoundingRect`.
+
+---
+
+## ADR-005: Versión 5.0, interfaz web "el hilo" dentro de una ventana
+
+| Campo | Valor |
+|---|---|
+| Estado | Aceptada |
+| Fecha | 2026-12-22 |
+| Rama | `v5` |
+
+### Contexto
+
+El grupo quiere una interfaz nueva, no otra iteración de la anterior, basada en
+una lista de diez librerías de interfaz. Todas son para React, así que no se
+pueden usar desde PySide6.
+
+### Decisión
+
+- **Concepto:** el perímetro se mide con un hilo. El hilo recorre el borde de la
+  ventana y, al calcular, se desenrolla sobre una regla. El área de cada
+  rectángulo de Riemann es el largo de su trozo de hilo, y la distancia hasta la
+  marca "largo real" es el error.
+- **Python sigue calculando.** `src/viviani/puente.py` valida, llama a
+  `calculo.py` y entrega números y textos ya formateados. JavaScript solo dibuja.
+- **Ventana:** pywebview con WebView2 (`src/viviani/escritorio.py`).
+- **Interfaz:** código en `interfaz/`. Se construye con Node en un único archivo,
+  `src/viviani/recursos/interfaz.html`, que sí se sube a git: Node solo hace falta
+  para modificar la interfaz, no para ejecutar la aplicación.
+- **Librerías:** beUI (fichas y regla para n; copiadas en `interfaz/src/beui`, con
+  su licencia MIT), border-beam y thinking-orbs de Libraries.dev. La trama de los
+  rectángulos y la sacudida de los errores son adaptaciones de EvilCharts y
+  transitions.dev.
+- **Paleta "Plano":** fondo blanco azulado, tinta azul marino e hilo cobalto. Se
+  descartaron Taller (carbón), Ladrillo, Rosa y Yeso.
+
+### Consecuencias
+
+- Hay que poder explicar algo de React y el sombreado de la esfera
+  (`interfaz/src/sombreador.js`).
+- `viviani_app.py` abre la versión 5. El código de PySide6 sigue en el repositorio,
+  sin uso, hasta que el grupo decida borrarlo.
+- Medido el 2026-12-22: carpeta de 56 MB y archivo único de 24 MB; unos 145
+  cuadros por segundo a pantalla completa en un portátil con Intel Iris Xe.
+- `ssl` ya no se puede excluir del `.exe` porque pywebview lo importa.
+- Se pierden, frente a la versión 4.2: la pantalla de carga, los botones para
+  ocultar malla, cilindro y ejes, la flecha del vector velocidad y cancelar con
+  Esc (ahora un cálculo se cancela al cambiar un dato).
+
+### Problema encontrado: "Failed to resolve Python.Runtime.Loader.Initialize"
+
+La carpeta del proyecto tenía la etiqueta de integridad baja de Windows, al
+parecer puesta por el modo aislado de otra herramienta. .NET trata esos archivos
+como descargados de internet y no carga sus DLL. Se ve con `icacls .` ("Low
+Mandatory Level") y se corrige con `icacls . /setintegritylevel "(OI)(CI)M"`.

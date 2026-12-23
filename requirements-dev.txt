@@ -1,5 +1,6 @@
 # Dependencias de desarrollo y construcción (no van dentro del .exe).
 -r requirements.txt
+PySide6-Essentials==6.12.0  # interfaz de la versión 4 y sus pruebas
 pyinstaller==6.22.3
 scipy==1.18.1      # solo para verificar el valor de control 7,640395578·R
 ruff==0.17.5

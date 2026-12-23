@@ -11,6 +11,8 @@ simple y comentado.
 - La aplicación muestra punto decimal; la versión de consola, coma.
 - Si cambia el comportamiento, actualiza `docs/EXPLICACION.md`, porque con ese
   documento se estudia la sustentación.
+- La interfaz se edita en `interfaz/` (React). `src/viviani/recursos/interfaz.html`
+  es generado: no lo edites a mano, reconstrúyelo.
 - `docs/decisiones.md` explica por qué se hizo cada cosa. `docs/DISENO.md` es
   el primer diseño y solo tiene valor histórico.
 
@@ -24,6 +26,8 @@ Desde la raíz del repositorio:
 .venv\Scripts\python -m unittest tests.test_calculo   # un solo archivo
 .venv\Scripts\ruff check .              # estilo y errores comunes
 .venv\Scripts\ruff format .             # formato
+npm --prefix interfaz install           # una vez, solo para modificar la interfaz
+npm --prefix interfaz run construir     # genera recursos\interfaz.html
 .\scripts\construir.ps1 -Modo onedir    # .exe en dist\ (onedir, onefile o ambos)
 ```
 

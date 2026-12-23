@@ -1,4 +1,5 @@
 # Dependencias de ejecución (lo que va dentro del .exe).
 # Las versiones exactas de TODO lo instalado quedan en requirements-lock.txt.
-PySide6-Essentials==6.12.0
+pywebview==6.2.1
+pythonnet==3.2.1
 numpy==2.5.5
