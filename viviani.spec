@@ -106,3 +106,17 @@ else:
         upx=False,
         strip=False,
     )
+
+# --- Permiso para las DLL de un zip descargado ------------------------------
+# Windows marca como "de internet" lo que se extrae de un zip descargado, y .NET
+# no carga esas DLL: la aplicación fallaba con "Failed to resolve
+# Python.Runtime.Loader.Initialize". Este archivo, junto al .exe, lo permite.
+# En modo onefile no hace falta: el .exe extrae sus archivos sin esa marca.
+if MODO == "onedir":
+    (Path(DISTPATH) / "PerimetroViviani" / "PerimetroViviani.exe.config").write_text(  # noqa: F821
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<configuration>\n"
+        '  <runtime><loadFromRemoteSources enabled="true"/></runtime>\n'
+        "</configuration>\n",
+        encoding="utf-8",
+    )
