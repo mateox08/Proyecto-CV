@@ -4,9 +4,11 @@ Proyecto de Cálculo Vectorial (ESPOL, PAO II 2026-2027). El programa aproxima e
 perímetro de la Ventana de Viviani generada por una esfera de radio R (en cm),
 mediante una suma de Riemann de la función subintegral de la longitud de arco.
 
-Hay dos versiones que hacen el mismo cálculo:
+Hay tres programas que hacen el mismo cálculo:
 
-- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 5.0: mide
+- **Programa sencillo** (`perimetro_simple.py`): pide R y n y muestra el perímetro
+  aproximado, nada más. Es el que se explica en la sustentación.
+- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 5.1: mide
   el perímetro con un hilo. El hilo recorre el borde de la ventana abierta en una
   esfera hueca y, al calcular, se desenrolla sobre una regla en centímetros. El
   área de cada rectángulo de Riemann es el largo de su trozo de hilo, y la
@@ -79,9 +81,10 @@ python -m venv .venv
 .venv\Scripts\python.exe viviani_app.py
 ```
 
-Versión de consola (no necesita nada instalado):
+Programa sencillo y versión de consola (no necesitan nada instalado):
 
 ```powershell
+python perimetro_simple.py
 python perimetro_viviani.py
 ```
 
@@ -149,7 +152,8 @@ carpeta temporal cada vez que se abre.
 | 4.0 | etiqueta `v4.0` | Estabilidad numérica con radios extremos (sin desbordes intermedios); exponentes reales `<sup>` y con `QPainter` en resultados, fórmula y gráficas; botón **Copiar**; ajuste automático del tamaño del perímetro; nitidez HiDPI del fondo y la escena 3D; marcas simbólicas (`−R`, `R/2`, `R`) en radios científicos; orden de profundidad de los puntos de muestra; correcciones en créditos, pausa/reanudación de la órbita y validación |
 | 4.1 | etiqueta `v4.1` | Sonidos sin latencia (`SND_FILENAME \| SND_ASYNC` con WAV temporales, ~0.2 ms frente a ~1.2 s con `SND_MEMORY`) y rediseño orbital de la pantalla de créditos (astrolabio estático, fichas 2×2 con monograma y ficha destacada de cátedra) |
 | 4.2 | etiqueta `v4.2` | Se eliminan todos los sonidos; pantalla de créditos más compacta: sin logo, título, encabezados de sección ni pista de teclado, solo la versión, los integrantes y la profesora, con monogramas centrados |
-| 5.0 | rama `v5` | Interfaz nueva hecha con React dentro de una ventana de pywebview: el hilo que se desenrolla sobre la regla, esfera hueca con sombras y paleta "Plano" (azul sobre blanco). El cálculo sigue en Python |
+| 5.0 | etiqueta `v5.0` | Interfaz nueva hecha con React dentro de una ventana de pywebview: el hilo que se desenrolla sobre la regla, esfera hueca con sombras y paleta "Plano" (azul sobre blanco). El cálculo sigue en Python |
+| 5.1 | etiqueta `v5.1` | Mismo aspecto que la 5.0. Se agrega `perimetro_simple.py`, el programa corto que se explica en la sustentación |
 
 Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 (y `git checkout main` para regresar).
@@ -158,6 +162,7 @@ Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 
 | Ruta | Contenido |
 |---|---|
+| `perimetro_simple.py` | Programa corto para explicar: solo pide R y n y hace la suma |
 | `perimetro_viviani.py` | Núcleo matemático y versión de consola |
 | `test_perimetro_viviani.py` | Pruebas del núcleo |
 | `viviani_app.py` | Lanzador de la aplicación de escritorio |

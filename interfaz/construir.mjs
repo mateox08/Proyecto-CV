@@ -18,6 +18,6 @@ const css = await build({
 const seguro = js.outputFiles[0].text.replaceAll("</script", "<\\/script");
 const SALIDA = "../src/viviani/recursos/interfaz.html"; // la que abre la aplicación
 writeFileSync(SALIDA, `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ventana de Viviani 5.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ventana de Viviani 5.1</title>
 <style>${css.outputFiles[0].text}</style></head><body><div id="raiz"></div><script>${seguro}</script></body></html>`);
 console.log(SALIDA, Math.round(readFileSync(SALIDA).length / 1024), "KB");

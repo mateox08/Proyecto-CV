@@ -13,20 +13,22 @@ rectángulos (suma de Riemann) y la compara con un valor de control conocido.
     L ≈ Σ f(tᵢ)·Δt,   con Δt = 2π / n  y  tᵢ = (i − ½)·Δt
     Valor de control: L = 7.640395578·R
 
-## 2. Dos programas, un mismo cálculo
+## 2. Tres programas, un mismo cálculo
 
 | Programa | Cómo se ejecuta | Para qué sirve |
 |---|---|---|
-| Consola | `python perimetro_viviani.py` | Versión mínima, sin librerías externas. Es el **núcleo matemático**. |
+| Sencillo | `python perimetro_simple.py` | Solo lo esencial: pide R y n y hace la suma. Es el que **se explica**. No depende de los demás archivos. |
+| Consola | `python perimetro_viviani.py` | Versión con validación y errores, sin librerías externas. Es el **núcleo matemático**. |
 | Ventana | `python viviani_app.py` (o el `.exe`) | Lo mismo, con el hilo, la regla y las gráficas. |
 
 La versión de ventana **no vuelve a inventar la matemática**: toma de
 `perimetro_viviani.py` las constantes (el intervalo, el máximo de n y el valor
-de control) y una prueba automática exige que ambas den el mismo resultado.
+de control). Las pruebas automáticas exigen que los tres den el mismo resultado.
 
 ## 3. Mapa de archivos
 
 ```
+perimetro_simple.py         El programa corto que se explica
 perimetro_viviani.py        Núcleo: funcion_subintegral() y suma_de_riemann()
 test_perimetro_viviani.py   Pruebas del núcleo
 viviani_app.py              Lanzador de la ventana

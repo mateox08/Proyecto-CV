@@ -157,7 +157,7 @@ export function App() {
           <h2>Créditos</h2>
           <p>Darlyn Acosta<br />Juan Carrasco<br />Juan Espinoza<br />Mateo Saltos</p>
           <p>Profesora: Dra. Soveny Solís</p>
-          <p>Versión 5.0</p>
+          <p>Versión 5.1</p>
           <form method="dialog"><button className="copiar">Cerrar</button></form>
         </div>
       </dialog>
