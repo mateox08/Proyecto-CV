@@ -17,7 +17,7 @@ rectángulos (suma de Riemann) y la compara con un valor de control conocido.
 
 | Programa | Cómo se ejecuta | Para qué sirve |
 |---|---|---|
-| Sencillo | `python perimetro_simple.py` | Solo lo esencial: pide R y n y hace la suma. Es el que **se explica**. No depende de los demás archivos. |
+| Sencillo | `python perimetro_simple.py` | Solo lo esencial: pide R y n y hace la suma. Es el que **se explica**. No depende de los demás archivos, y la ventana lo usa hasta n = 1000. |
 | Consola | `python perimetro_viviani.py` | Versión con validación y errores, sin librerías externas. Es el **núcleo matemático**. |
 | Ventana | `python viviani_app.py` (o el `.exe`) | Lo mismo, con el hilo, la regla y las gráficas. |
 
@@ -34,7 +34,7 @@ test_perimetro_viviani.py   Pruebas del núcleo
 viviani_app.py              Lanzador de la ventana
 
 src/viviani/
-  calculo.py       La misma suma, por bloques y con numpy (rápida y cancelable)
+  calculo.py       Usa perimetro_simple.py; con n > 1000, la misma suma con numpy
   validacion.py    Revisa lo que el usuario escribe en R y n
   formato.py       Escribe los números (punto decimal, 10⁻⁴, cifras correctas)
   puente.py        Lo que la interfaz puede pedirle a Python
@@ -54,9 +54,6 @@ docs/              Este documento, el diseño y las decisiones
 scripts/           Atajos para ejecutar y para construir el .exe
 ```
 
-`tema.py`, `animacion.py`, `graficas/`, `ui/` y `app.py` son de la versión 4 y ya no
-se usan al abrir la aplicación.
-
 Regla que se cumple en todo el proyecto: **las piezas de arriba no conocen a
 las de abajo**. `calculo.py`, `validacion.py` y `formato.py` no
 saben que existe una ventana; por eso se pueden probar solas y explicar por
@@ -70,7 +67,8 @@ separado.
    `validar_radio("7.5")` devuelve `(7.5, "")`; `validar_radio("abc")` devuelve
    `(None, "Escriba un número, por ejemplo 5 o 7.5.")`. Si hay un mensaje, vuelve a
    la interfaz, el campo se sacude y no se calcula.
-3. **`calculo.py`** hace la suma. Cada petición corre en su propio **hilo de
+3. **`calculo.py`** obtiene el perímetro: hasta n = 1000 llama a
+   `calcular_perimetro` de **`perimetro_simple.py`**; con n mayor suma con numpy. Cada petición corre en su propio **hilo de
    ejecución**, así la ventana no se congela ni con n = 10 000 000.
 4. **`puente.py`** arma un diccionario con los números para dibujar y los textos
    ya escritos por **`formato.py`**.
@@ -93,6 +91,9 @@ subintervalo: 0 (izquierda), 0.5 (punto medio) o 1 (derecha). La ventana usa
 siempre el punto medio.
 
 ### 5.2 `calculo.py` (la misma suma, más rápida)
+
+Hasta n = 1000 el perímetro lo da `perimetro_simple.py`; lo que sigue se usa para
+n mayor y para preparar los rectángulos del dibujo.
 
 Un `for` de Python con diez millones de vueltas tarda varios segundos. Aquí
 se usa **numpy**, que hace la misma operación sobre un millón de valores de
@@ -126,10 +127,7 @@ resultados se muestran siempre con punto decimal.
 ### 5.4 `formato.py`
 
 - `formatear_decimal(38.2016729)` → `38.201673`.
-- `formatear_cientifico(0.0003049)` → `3.049 × 10⁻⁴`, y `partes_exponente` /
-  `con_exponente` permiten dibujar exponentes reales (`<sup>` en HTML o a mano
-  en `QPainter`, porque la fuente de Windows no tiene el signo menos en
-  superíndice).
+- `formatear_cientifico(0.0003049)` → `3.049 × 10⁻⁴`.
 - `formatear_entero(10000000)` → `10 000 000`.
 - `cifras_correctas(error_relativo)`: si el error relativo es 10⁻⁵, son 5
   cifras correctas. Con error 0 son 16, todo lo que cabe en un `float`.
@@ -166,7 +164,7 @@ de n sin que se acumulen cálculos.
 periódica, y en ese caso la suma de Riemann con puntos equiespaciados converge
 muchísimo más rápido de lo normal: con n = 4 hay 2 cifras correctas, con
 n = 10 hay 5, con n = 20 hay 9 y con n ≈ 40 el error ya es del tamaño del
-redondeo del computador (unas 16 cifras). A partir de ahí aumentar n no
+redondeo del computador (unas 15 cifras). A partir de ahí aumentar n no
 mejora nada: por eso el error llega a mostrarse como 0 o como números del
 orden de 10⁻¹⁵. Con ↑ en el campo n (multiplica n por 10) se ve en vivo.
 
@@ -212,8 +210,8 @@ python -m unittest -v
 Las pruebas revisan, entre otras cosas: que L/R sea 7.640395578; que
 `calculo.py` y `suma_de_riemann` coincidan; cada mensaje de validación; el
 formato de los números y las cifras correctas; que el hilo sobre la regla mida el
-perímetro calculado; que una petición nueva cancele a la anterior;
-y las piezas de la versión 4, que siguen en el repositorio.
+perímetro calculado; que la aplicación use `perimetro_simple.py` hasta n = 1000;
+y que una petición nueva cancele a la anterior.
 
 ## 8. Teclado
 

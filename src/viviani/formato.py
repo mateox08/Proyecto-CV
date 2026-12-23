@@ -7,9 +7,6 @@ import math
 
 ESPACIO_FINO = " "  # separador de miles que no parte la línea: 10 000 000
 _SUPERINDICES = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
-# Superíndices -> texto normal, para escribirlos con <sup> (HTML). La fuente
-# de la interfaz no tiene el signo menos en superíndice "⁻".
-_NORMALES = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "−0123456789")
 CIFRAS_MAXIMAS = 16  # lo que distingue un número decimal (float) de 64 bits
 
 
@@ -47,37 +44,6 @@ def formatear_medida(valor):
     if valor != 0 and (abs(valor) >= 1e7 or abs(valor) < 1e-2):
         return formatear_cientifico(valor, cifras=7)
     return formatear_decimal(valor, 6)
-
-
-def formatear_radio(radio):
-    """El radio tal como conviene mostrarlo: sin ceros de más. Ej.: '7.5'."""
-    if radio != 0 and (abs(radio) >= 1e7 or abs(radio) < 1e-3):
-        return formatear_cientifico(radio, cifras=4)
-    return f"{radio:.6f}".rstrip("0").rstrip(".")
-
-
-def partes_exponente(texto):
-    """Separa '7.105 × 10⁻¹⁵ cm' en ('7.105 × 10', '−15', ' cm').
-
-    Si no tiene notación científica devuelve (texto, '', ''). Permite dibujar
-    exponentes reales tanto en HTML (<sup>) como a mano con QPainter.
-    """
-    if "× 10" not in texto:
-        return texto, "", ""
-    antes, despues = texto.split("× 10", 1)
-    exponente = ""
-    while despues and despues[0] in "⁻⁰¹²³⁴⁵⁶⁷⁸⁹":
-        exponente += despues[0]
-        despues = despues[1:]
-    return f"{antes}× 10", exponente.translate(_NORMALES), despues
-
-
-def con_exponente(texto):
-    """'7.105 × 10⁻¹⁵ cm' -> '7.105 × 10<sup>−15</sup> cm' (para un QLabel)."""
-    prefijo, exponente, sufijo = partes_exponente(texto)
-    if not exponente:
-        return texto
-    return f"{prefijo}<sup>{exponente}</sup>{sufijo}"
 
 
 def cifras_correctas(error_relativo):

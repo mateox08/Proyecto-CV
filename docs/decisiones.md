@@ -409,8 +409,8 @@ pueden usar desde PySide6.
 
 - Hay que poder explicar algo de React y el sombreado de la esfera
   (`interfaz/src/sombreador.js`).
-- `viviani_app.py` abre la versión 5. El código de PySide6 sigue en el repositorio,
-  sin uso, hasta que el grupo decida borrarlo.
+- `viviani_app.py` abre la versión 5. El código de PySide6 se borró en la versión 5.2
+  (sigue en la etiqueta `v4.2`).
 - Medido el 2026-12-22: carpeta de 56 MB y archivo único de 24 MB; unos 145
   cuadros por segundo a pantalla completa en un portátil con Intel Iris Xe.
 - `ssl` ya no se puede excluir del `.exe` porque pywebview lo importa.
@@ -428,3 +428,14 @@ Mandatory Level") y se corrige con `icacls . /setintegritylevel "(OI)(CI)M"`.
 El mismo error salía al extraer el zip descargado de GitHub, porque Windows marca
 esos archivos como de internet. Lo resuelve `PerimetroViviani.exe.config`, que
 `viviani.spec` crea junto al `.exe` con la opción `loadFromRemoteSources` de .NET.
+
+---
+
+## ADR-006: Versión 5.2, la aplicación usa el programa sencillo
+
+- **Fecha:** 2026-12-23. **Rama:** `v5.2`.
+- **Decisión:** hasta n = 1000 el perímetro sale de `perimetro_simple.py`, el mismo
+  código que se explica en la sustentación. Con n mayor se usa numpy.
+- **Por qué no siempre:** con millones de subintervalos un `for` es más lento, no se
+  puede cancelar a la mitad y acumula más error de redondeo.
+- **Consecuencia:** los errores del orden de 10⁻¹⁵ pueden variar un poco frente a la 5.1.

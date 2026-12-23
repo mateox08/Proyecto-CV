@@ -1,4 +1,4 @@
-"""Validación de los datos que escribe el usuario (sin Qt, solo texto).
+"""Validación de los datos que escribe el usuario (solo texto).
 
 Cada función recibe el texto del campo y devuelve una pareja:
 

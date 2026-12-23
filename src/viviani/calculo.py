@@ -1,10 +1,11 @@
-"""Cálculo del perímetro de la Ventana de Viviani con numpy (sin Qt).
+"""Cálculo del perímetro de la Ventana de Viviani para la aplicación.
 
-Hace lo mismo que `suma_de_riemann` de perimetro_viviani.py (con punto
-medio), pero:
+Hasta n = MAX_N_SIMPLE el perímetro lo calcula perimetro_simple.py. Con n más
+grande se hace la misma suma (con punto medio) aquí, con numpy:
   - suma por bloques con numpy (mucho más rápido que un `for` de Python);
-  - avisa el progreso y permite cancelar entre bloques;
-  - además entrega los rectángulos que hay que dibujar.
+  - avisa el progreso y permite cancelar entre bloques.
+
+Los rectángulos que hay que dibujar siempre se preparan aquí.
 """
 
 import math
@@ -12,8 +13,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+import perimetro_simple
 from perimetro_viviani import MAX_SUBINTERVALOS, RAZON_REFERENCIA, T_FINAL, T_INICIAL
 
+MAX_N_SIMPLE = 1000  # hasta este n se usa perimetro_simple.py
 MAX_BARRAS = 120  # rectángulos que se dibujan como máximo
 TAMANO_BLOQUE = 1_000_000  # subintervalos por bloque (progreso y cancelación)
 
@@ -98,7 +101,10 @@ def calcular(radio, n, progreso=None, cancelado=None):
     suma_unit, sumas_grupo_unit = _suma_por_bloques(
         radio, n, min(n, MAX_BARRAS), progreso, cancelado
     )
-    perimetro = radio * (suma_unit * (T_FINAL - T_INICIAL) / n)
+    if n <= MAX_N_SIMPLE:
+        perimetro = perimetro_simple.calcular_perimetro(radio, n)
+    else:
+        perimetro = radio * (suma_unit * (T_FINAL - T_INICIAL) / n)
     referencia = RAZON_REFERENCIA * radio
     if not (math.isfinite(perimetro) and math.isfinite(referencia)):
         raise ValueError("El resultado es demasiado grande para representarse.")
