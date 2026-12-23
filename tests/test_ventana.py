@@ -2,7 +2,7 @@
 
 import unittest
 
-from PySide6.QtCore import QEvent, QEventLoop, QTimer
+from PySide6.QtCore import QEvent, QEventLoop, QPoint, QRect, QTimer
 from PySide6.QtWidgets import QApplication
 
 from viviani.calculo import calcular
@@ -81,6 +81,22 @@ class PruebasVentana(unittest.TestCase):
     def test_formula_dt_pequeno_en_notacion_cientifica(self):
         self.ventana.bloque_n.escribir("10000000")
         self.assertIn("6.283 × 10^−7", self.ventana.formula.accessibleName())
+
+    def test_las_tarjetas_no_se_enciman(self):
+        # 1536x793: pantalla 1080p al 125 %; 1100x720: tamaño mínimo
+        self.ventana.show()
+        for ancho, alto in ((1536, 793), (1100, 720)):
+            with self.subTest(ancho=ancho, alto=alto):
+                self.ventana.resize(ancho, alto)
+                APP.processEvents()
+                cajas = [
+                    QRect(t.mapTo(self.ventana, QPoint(0, 0)), t.size())
+                    for t in self.ventana._tarjetas()
+                ]
+                for i, caja in enumerate(cajas):
+                    self.assertTrue(self.ventana.rect().contains(caja))
+                    for otra in cajas[i + 1 :]:
+                        self.assertFalse(caja.intersects(otra))
 
     def test_creditos_acompanan_el_redimensionado(self):
         self.ventana.resize(1200, 800)

@@ -16,6 +16,9 @@ dist/
 .DS_Store
 Thumbs.db
 
+# Permisos personales de Claude Code (los del grupo van en settings.json)
+.claude/settings.local.json
+
 # Videos y archivos temporales
 *.mp4
 *.tmp

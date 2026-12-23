@@ -123,6 +123,9 @@ El icono del `.exe` sale de `src/viviani/recursos/icono.ico`; si se cambia el
 logo (`src/viviani/ui/logo.py`), se regenera con
 `.venv\Scripts\python.exe scripts\generar_icono.py`.
 
+Cada versión se publica en GitHub Releases con el `.exe` y el zip del modo
+carpeta adjuntos.
+
 Para grabar el video conviene el modo carpeta (abre más rápido). Para entregar
 o enviar, el archivo único es más cómodo; el zip del modo carpeta suele dar
 menos avisos del antivirus, porque el archivo único se descomprime en una
@@ -154,6 +157,8 @@ Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 | `scripts/` | `ejecutar.ps1`, `construir.ps1` y `generar_icono.py` |
 | `docs/EXPLICACION.md` | Cómo está organizado el código, en lenguaje sencillo |
 | `docs/decisiones.md` | Por qué se eligió PySide6 (ADR-001) y por qué la versión 3 dibuja todo con QPainter (ADR-002) |
+| `docs/DISENO.md` | Primer diseño de la interfaz (histórico) |
+| `AGENTS.md`, `CLAUDE.md`, `.claude/` | Instrucciones, permisos y hook para trabajar con asistentes de IA |
 | `viviani.spec` | Receta de PyInstaller |
 
 ## Integrantes

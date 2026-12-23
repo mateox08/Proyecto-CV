@@ -6,6 +6,9 @@ naranja de señal para los puntos de muestra (lo único con color, para que
 salten a la vista). Cada color tiene un nombre ("token") para no repetir
 códigos hexadecimales por todo el programa: si se quiere cambiar un color,
 se cambia solo aquí.
+
+El grupo ya probó y descartó las paletas dorada, verde y cian-morada, y también
+el selector de paletas (ver ADR-002 en docs/decisiones.md).
 """
 
 from PySide6.QtGui import QColor

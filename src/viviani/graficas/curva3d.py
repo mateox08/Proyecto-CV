@@ -307,6 +307,7 @@ class GraficaCurva3D(QWidget):
 
         anclas: lista de (QPointF, lado) con el punto de cada tarjeta donde se
         ata su hilo y de qué lado de la esfera está ("izquierda"/"derecha").
+        Hay que volver a llamarla cada vez que cambia la distribución.
         """
         self._zona = zona
         self._anclas = list(anclas)
@@ -388,7 +389,11 @@ class GraficaCurva3D(QWidget):
         self._invalidar(region)
 
     def _invalidar(self, region=None):
-        """Marca una zona para volver a dibujarla (None: toda la gráfica)."""
+        """Marca una zona para volver a dibujarla (None: toda la gráfica).
+
+        En esta clase se usa siempre en lugar de update(): update() solo vuelve
+        a copiar la imagen guardada y el cambio no se vería (ver paintEvent).
+        """
         region = QRegion(self.rect()) if region is None else region
         self._pendiente = self._pendiente.united(region)
         self.update(region)
