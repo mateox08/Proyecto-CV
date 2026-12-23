@@ -6,19 +6,15 @@ mediante una suma de Riemann de la función subintegral de la longitud de arco.
 
 Hay dos versiones que hacen el mismo cálculo:
 
-- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 4.2, con
-  distribución orbital: la curva gira en 3D sobre la esfera y el cilindro que
-  la generan, rodeada por un anillo al que se atan cuatro tarjetas (datos,
-  fórmula, resultado y suma de Riemann). Al calcular, los rectángulos crecen
-  al mismo ritmo en que aparecen los puntos r(tᵢ) sobre la curva; al pasar el
-  mouse por un rectángulo se ve su vector velocidad r′(tᵢ) en 3D. El
-  perímetro resalta sus cifras correctas, incluye botón para copiar el
-  resultado, soporta notación científica sin desbordes ni recortes y cada clic
-  suelta una onda de luz.
+- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 5.0: mide
+  el perímetro con un hilo. El hilo recorre el borde de la ventana abierta en una
+  esfera hueca y, al calcular, se desenrolla sobre una regla en centímetros. El
+  área de cada rectángulo de Riemann es el largo de su trozo de hilo, y la
+  distancia hasta la marca "largo real" es el error.
 - **Versión de consola** (`perimetro_viviani.py`): el núcleo matemático, sin
   librerías externas.
 
-![Interfaz de la aplicación](docs/capturas/interfaz.png)
+![Interfaz de la aplicación](docs/capturas/interfaz-v5.png)
 
 ## Fundamento matemático
 
@@ -41,22 +37,23 @@ integral elíptica completa de segunda especie (verificado con scipy).
 
 ## Usar el ejecutable
 
-No necesita Python. Descomprima `PerimetroViviani-onedir.zip` y abra
+No necesita Python, pero sí WebView2, que ya viene con Windows 11. Descomprima `PerimetroViviani-onedir.zip` y abra
 `PerimetroViviani\PerimetroViviani.exe` (o use el archivo único
 `PerimetroViviani.exe`).
 
 1. Escriba el radio R (cm) y el número de subintervalos n.
 2. Presione **Enter** o **Calcular**.
-3. Para encadenar otro cálculo, escriba el nuevo valor y vuelva a presionar Enter.
-4. Pase el mouse sobre la gráfica de Riemann para leer cada rectángulo y ver
-   su punto en la curva 3D. Los chips bajo la esfera ocultan la malla, el
-   cilindro o los ejes.
+3. Después del primer cálculo, cambiar R o n actualiza todo al instante. También
+   puede arrastrar la regla pequeña para cambiar n.
+4. Pase el mouse sobre un rectángulo para ver su trozo de hilo en la regla y en la
+   esfera. Arrastre la punta del hilo para enrollarlo, o la esfera para girarla.
 
 | Tecla | Acción |
 |---|---|
 | Enter | Calcular |
 | ↑ / ↓ en el campo n | Multiplicar o dividir n entre 10 |
-| Esc | Cerrar los créditos, cancelar el cálculo en curso o saltar la animación |
+| Esc | Cerrar una ventana emergente o saltar la animación |
+| ← / → sobre la punta del hilo | Enrollar o desenrollar |
 
 Windows SmartScreen o el antivirus pueden avisar al abrir un `.exe` que no está
 firmado (es un falso positivo frecuente con PyInstaller). Si ocurre, elija
@@ -88,6 +85,16 @@ Versión de consola (no necesita nada instalado):
 python perimetro_viviani.py
 ```
 
+## Modificar la interfaz
+
+Solo para esto hace falta Node. El código está en `interfaz/` y se construye en un
+único archivo, `src/viviani/recursos/interfaz.html`:
+
+```powershell
+npm --prefix interfaz install
+npm --prefix interfaz run construir
+```
+
 ## Probar
 
 ```powershell
@@ -109,19 +116,20 @@ rápida (numpy) coincide con la de consola y todos los mensajes de validación.
 Primero ejecuta las pruebas; si pasan, construye con PyInstaller según
 `viviani.spec` y deja el resultado en `dist\` (que no se sube a git).
 
-Medido en un portátil con Windows 11 (2026-11-21, versión 3):
+Medido en un portátil con Windows 11 (2026-12-22, versión 5):
 
 | Modo | Resultado | Tamaño |
 |---|---|---|
-| Carpeta (`onedir`) | `dist\PerimetroViviani\` | 84.4 MB (33.6 MB en zip) |
-| Archivo único (`onefile`) | `dist\PerimetroViviani.exe` | 33.5 MB |
+| Carpeta (`onedir`) | `dist\PerimetroViviani\` | 56 MB |
+| Archivo único (`onefile`) | `dist\PerimetroViviani.exe` | 24 MB |
 
 El archivo único tarda más en mostrar algo porque primero se descomprime en
 una carpeta temporal (eso ocurre antes de que el programa pueda dibujar).
 
 El icono del `.exe` sale de `src/viviani/recursos/icono.ico`; si se cambia el
-logo (`src/viviani/ui/logo.py`), se regenera con
-`.venv\Scripts\python.exe scripts\generar_icono.py`.
+logo (`scripts/generar_icono.py`), se regenera con
+`.venv\Scripts\python.exe scripts\generar_icono.py` y después se reconstruye la
+interfaz.
 
 Cada versión se publica en GitHub Releases con el `.exe` y el zip del modo
 carpeta adjuntos.
@@ -141,6 +149,7 @@ carpeta temporal cada vez que se abre.
 | 4.0 | etiqueta `v4.0` | Estabilidad numérica con radios extremos (sin desbordes intermedios); exponentes reales `<sup>` y con `QPainter` en resultados, fórmula y gráficas; botón **Copiar**; ajuste automático del tamaño del perímetro; nitidez HiDPI del fondo y la escena 3D; marcas simbólicas (`−R`, `R/2`, `R`) en radios científicos; orden de profundidad de los puntos de muestra; correcciones en créditos, pausa/reanudación de la órbita y validación |
 | 4.1 | etiqueta `v4.1` | Sonidos sin latencia (`SND_FILENAME \| SND_ASYNC` con WAV temporales, ~0.2 ms frente a ~1.2 s con `SND_MEMORY`) y rediseño orbital de la pantalla de créditos (astrolabio estático, fichas 2×2 con monograma y ficha destacada de cátedra) |
 | 4.2 | etiqueta `v4.2` | Se eliminan todos los sonidos; pantalla de créditos más compacta: sin logo, título, encabezados de sección ni pista de teclado, solo la versión, los integrantes y la profesora, con monogramas centrados |
+| 5.0 | rama `v5` | Interfaz nueva hecha con React dentro de una ventana de pywebview: el hilo que se desenrolla sobre la regla, esfera hueca con sombras y paleta "Plano" (azul sobre blanco). El cálculo sigue en Python |
 
 Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 (y `git checkout main` para regresar).
@@ -153,10 +162,11 @@ Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 | `test_perimetro_viviani.py` | Pruebas del núcleo |
 | `viviani_app.py` | Lanzador de la aplicación de escritorio |
 | `src/viviani/` | Código de la aplicación (cálculo, gráficas, interfaz) |
+| `interfaz/` | Código de la interfaz (React) |
 | `tests/` | Pruebas de la aplicación |
 | `scripts/` | `ejecutar.ps1`, `construir.ps1` y `generar_icono.py` |
 | `docs/EXPLICACION.md` | Cómo está organizado el código, en lenguaje sencillo |
-| `docs/decisiones.md` | Por qué se eligió PySide6 (ADR-001) y por qué la versión 3 dibuja todo con QPainter (ADR-002) |
+| `docs/decisiones.md` | Por qué se eligió PySide6 (ADR-001) y por qué la versión 5 usa React y pywebview (ADR-005) |
 | `docs/DISENO.md` | Primer diseño de la interfaz (histórico) |
 | `AGENTS.md`, `CLAUDE.md`, `.claude/` | Instrucciones, permisos y hook para trabajar con asistentes de IA |
 | `viviani.spec` | Receta de PyInstaller |

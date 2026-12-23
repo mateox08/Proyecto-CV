@@ -12,7 +12,12 @@ $python = Join-Path $raiz ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
     Write-Host "Creando el entorno virtual en .venv ..."
     python -m venv .venv
-    & $python -m pip install --only-binary :all: -r requirements-dev.txt
+}
+
+# Instala las dependencias la primera vez, o si falta alguna de la versión 5.
+if (-not (Test-Path (Join-Path $raiz ".venv\Lib\site-packages\webview"))) {
+    # proxy_tools (la usa pywebview) solo se publica como código fuente.
+    & $python -m pip install --only-binary :all: --no-binary proxy_tools -r requirements-dev.txt
     if ($LASTEXITCODE -ne 0) { throw "No se pudieron instalar las dependencias." }
 }
 
