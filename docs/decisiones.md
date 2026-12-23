@@ -424,3 +424,7 @@ La carpeta del proyecto tenía la etiqueta de integridad baja de Windows, al
 parecer puesta por el modo aislado de otra herramienta. .NET trata esos archivos
 como descargados de internet y no carga sus DLL. Se ve con `icacls .` ("Low
 Mandatory Level") y se corrige con `icacls . /setintegritylevel "(OI)(CI)M"`.
+
+El mismo error salía al extraer el zip descargado de GitHub, porque Windows marca
+esos archivos como de internet. Lo resuelve `PerimetroViviani.exe.config`, que
+`viviani.spec` crea junto al `.exe` con la opción `loadFromRemoteSources` de .NET.
