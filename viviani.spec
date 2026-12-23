@@ -34,8 +34,8 @@ ICONO = str(RAIZ / "src" / "viviani" / "recursos" / "icono.ico")
 
 # --- Qué NO se incluye -----------------------------------------------------
 EXCLUIR = [
-    # Bibliotecas que la versión 5 no usa pero están instaladas en .venv
-    # (PySide6 es de la versión 4; scipy, Pillow y matplotlib son de desarrollo).
+    # Bibliotecas que la aplicación no usa pero pueden estar instaladas en .venv
+    # (PySide6 era de la versión 4; scipy, Pillow y matplotlib son de desarrollo).
     "PySide6", "shiboken6", "PyQt5", "PyQt6", "PySide2",
     "tkinter", "_tkinter", "scipy", "PIL", "matplotlib",
     "pydoc", "test",

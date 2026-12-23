@@ -12,21 +12,23 @@ def f(t, R):
     return R * math.sqrt(1 + math.cos(t) ** 2)
 
 
-# 1. El usuario ingresa los datos
-R = float(input("Ingrese el radio R (cm): "))
-n = int(input("Ingrese el número de subintervalos n: "))
-
-if R <= 0 or n <= 0:
-    print("R y n deben ser mayores que cero.")
-else:
-    # 2. Ancho de cada subintervalo: el intervalo [0, 2π] dividido en n partes
-    delta_t = 2 * math.pi / n
-
-    # 3. Se suman las áreas de los n rectángulos
+# Suma de Riemann con n rectángulos
+def calcular_perimetro(R, n):
+    delta_t = 2 * math.pi / n  # ancho: el intervalo [0, 2π] dividido en n partes
     suma = 0
     for i in range(1, n + 1):
         t_i = (i - 0.5) * delta_t  # punto medio del subintervalo i
-        suma = suma + f(t_i, R) * delta_t  # altura por base
+        suma = suma + f(t_i, R) * delta_t  # área: altura por base
+    return suma
 
-    # 4. Se muestra el resultado
-    print("Perímetro aproximado:", round(suma, 6), "cm")
+
+# Esta parte solo se ejecuta al abrir este archivo directamente.
+# La aplicación usa calcular_perimetro sin pedir los datos por teclado.
+if __name__ == "__main__":
+    R = float(input("Ingrese el radio R (cm): "))
+    n = int(input("Ingrese el número de subintervalos n: "))
+
+    if R <= 0 or n <= 0:
+        print("R y n deben ser mayores que cero.")
+    else:
+        print("Perímetro aproximado:", round(calcular_perimetro(R, n), 6), "cm")

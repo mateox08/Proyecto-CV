@@ -7,8 +7,9 @@ mediante una suma de Riemann de la función subintegral de la longitud de arco.
 Hay tres programas que hacen el mismo cálculo:
 
 - **Programa sencillo** (`perimetro_simple.py`): pide R y n y muestra el perímetro
-  aproximado, nada más. Es el que se explica en la sustentación.
-- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 5.1: mide
+  aproximado, nada más. Es el que se explica en la sustentación, y la aplicación
+  lo usa para calcular el perímetro hasta n = 1000.
+- **Aplicación de escritorio** (`viviani_app.py` o el `.exe`), versión 5.2: mide
   el perímetro con un hilo. El hilo recorre el borde de la ventana abierta en una
   esfera hueca y, al calcular, se desenrolla sobre una regla en centímetros. El
   área de cada rectángulo de Riemann es el largo de su trozo de hilo, y la
@@ -154,6 +155,7 @@ carpeta temporal cada vez que se abre.
 | 4.2 | etiqueta `v4.2` | Se eliminan todos los sonidos; pantalla de créditos más compacta: sin logo, título, encabezados de sección ni pista de teclado, solo la versión, los integrantes y la profesora, con monogramas centrados |
 | 5.0 | etiqueta `v5.0` | Interfaz nueva hecha con React dentro de una ventana de pywebview: el hilo que se desenrolla sobre la regla, esfera hueca con sombras y paleta "Plano" (azul sobre blanco). El cálculo sigue en Python |
 | 5.1 | etiqueta `v5.1` | Mismo aspecto que la 5.0. Se agrega `perimetro_simple.py`, el programa corto que se explica en la sustentación |
+| 5.2 | etiqueta `v5.2` | Mismo aspecto. La aplicación calcula el perímetro con `perimetro_simple.py` hasta n = 1000 (con n mayor usa numpy) y se borra el código de la versión 4 |
 
 Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 (y `git checkout main` para regresar).
@@ -166,7 +168,7 @@ Para ver una versión anterior: `git checkout v1.0` o `git checkout v2.0`
 | `perimetro_viviani.py` | Núcleo matemático y versión de consola |
 | `test_perimetro_viviani.py` | Pruebas del núcleo |
 | `viviani_app.py` | Lanzador de la aplicación de escritorio |
-| `src/viviani/` | Código de la aplicación (cálculo, gráficas, interfaz) |
+| `src/viviani/` | Código de la aplicación en Python (cálculo, validación, ventana) |
 | `interfaz/` | Código de la interfaz (React) |
 | `tests/` | Pruebas de la aplicación |
 | `scripts/` | `ejecutar.ps1`, `construir.ps1` y `generar_icono.py` |

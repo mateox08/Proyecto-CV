@@ -6,10 +6,11 @@ simple y comentado.
 
 - Interfaz, identificadores, comentarios, commits y documentos van en español.
 - `perimetro_viviani.py` es la referencia matemática. `src/viviani/calculo.py`
-  hace la misma suma con numpy y debe coincidir con ella (error relativo
+  hace la misma suma y debe coincidir con ella (error relativo
   menor que 1e-12).
 - `perimetro_simple.py` es el programa que se explica en la sustentación: no
   depende de los demás archivos y debe seguir siendo corto y para principiantes.
+  La aplicación lo usa hasta n = 1000; con n mayor, `calculo.py` usa numpy.
 - La aplicación muestra punto decimal; la versión de consola, coma.
 - Si cambia el comportamiento, actualiza `docs/EXPLICACION.md`, porque con ese
   documento se estudia la sustentación.
