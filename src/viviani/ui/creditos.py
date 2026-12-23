@@ -13,7 +13,9 @@ Pensado para no trabar la animación de la esfera:
   - el contenido va en un "cuerpo" opaco: si algo de adentro se repinta
     (el foco del botón, por ejemplo), Qt no redibuja lo que hay debajo;
   - al abrir y cerrar, la tarjeta se anima como una sola imagen (aparece y
-    crece del 96 % al 100 %): cada cuadro pinta solo ese rectángulo.
+    crece del 96 % al 100 %): cada cuadro pinta solo ese rectángulo. Un
+    QGraphicsOpacityEffect en un panel del tamaño de la ventana obligaría a
+    redibujar también la escena 3D en cada cuadro.
 """
 
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt
@@ -340,7 +342,12 @@ class _Tarjeta(QWidget):
         marco.addWidget(self.cuerpo)
 
     def fotografiar(self):
-        """La tarjeta completa (borde y contenido) como una imagen."""
+        """La tarjeta completa (borde y contenido) como una imagen.
+
+        La imagen está en píxeles físicos. Si se dibuja solo un recorte con
+        drawPixmap, el rectángulo de origen también va en píxeles físicos; si
+        no, con la pantalla al 125 % se ve agrandada.
+        """
         self.layout().activate()
         proporcion = self.devicePixelRatioF()
         foto = QPixmap(self.size() * proporcion)

@@ -1,22 +1,15 @@
-# Especificación de diseño: Perímetro de la Ventana de Viviani
+# Primer diseño de la interfaz (histórico)
 
-> **Nota (2026-11-21, versión 3):** el diseño vigente es el de la versión 3
-> (ver ADR-002 en `docs/decisiones.md`): distribución orbital con tarjetas de
-> vidrio, tema oscuro plateado, gráficas dibujadas con
-> QPainter (sin matplotlib), escena 3D con cilindro, cometa y puntos de
-> muestra, fórmulas dibujadas con su propio motor, cifras correctas
-> resaltadas y créditos de vidrio en vivo. Lo que sigue es histórico.
+> **Este documento no describe la aplicación actual.** Se conserva para mostrar
+> de dónde partió el diseño. Desde entonces se quitaron matplotlib, los sonidos,
+> el selector de método, la gráfica de convergencia, la exportación a PNG y el
+> tema claro.
 >
-> **Nota (2026-11-19):** esta especificación describe el primer diseño. El
-> diseño actual la reemplaza en estos puntos: tema claro único inspirado en
-> tarjetas de vidrio con brillo al pasar el mouse; sin gráfica de convergencia;
-> sin selector de método (siempre punto medio); sin interruptor de sonido
-> (siempre activo); sin textos de ayuda bajo los campos; la curva 3D gira sola
-> (dibujada con QPainter) y no se arrastra; números con punto decimal. Los
-> colores y fuentes vigentes están en `src/viviani/tema.py`.
-
-> **Nota (2026-12-19, versión 4.2):** se eliminaron todos los sonidos de la
-> aplicación; las menciones a audio en este documento son históricas.
+> Para el diseño vigente:
+>
+> - por qué se hizo cada cambio: `docs/decisiones.md` (ADR-002 a ADR-004);
+> - cómo está organizado el código: `docs/EXPLICACION.md`;
+> - colores y fuentes: `src/viviani/tema.py`.
 
 Documento para implementar la interfaz en paralelo. Stack: PySide6-Essentials + matplotlib + numpy + `winsound` (ver `docs/decisiones.md`).
 

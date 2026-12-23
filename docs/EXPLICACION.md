@@ -252,8 +252,10 @@ python -m unittest -v
 Las pruebas revisan, entre otras cosas: que L/R sea 7.640395578; que
 `calculo.py` y `suma_de_riemann` coincidan; cada mensaje de validación; el
 formato de los números y las cifras correctas; el contraste de los colores;
-que la curva esté sobre la esfera y el cilindro y que ‖r′(t)‖ = f(t)/R; y que
-la ventana completa calcule y muestre un resultado sin errores.
+que la curva esté sobre la esfera y el cilindro y que ‖r′(t)‖ = f(t)/R; que la
+ventana completa calcule y muestre un resultado sin errores; que las tarjetas no
+se encimen en los dos tamaños de ventana que más importan; y que la pantalla de
+carga aparezca sin esperar a numpy.
 
 ## 8. Teclado
 
