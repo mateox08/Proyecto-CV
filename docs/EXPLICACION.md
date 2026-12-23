@@ -164,7 +164,7 @@ de n sin que se acumulen cálculos.
 periódica, y en ese caso la suma de Riemann con puntos equiespaciados converge
 muchísimo más rápido de lo normal: con n = 4 hay 2 cifras correctas, con
 n = 10 hay 5, con n = 20 hay 9 y con n ≈ 40 el error ya es del tamaño del
-redondeo del computador (unas 16 cifras). A partir de ahí aumentar n no
+redondeo del computador (unas 15 cifras). A partir de ahí aumentar n no
 mejora nada: por eso el error llega a mostrarse como 0 o como números del
 orden de 10⁻¹⁵. Con ↑ en el campo n (multiplica n por 10) se ve en vivo.
 
