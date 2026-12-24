@@ -33,6 +33,11 @@ class PruebasPerimetroSimple(unittest.TestCase):
             with self.subTest(radio=radio, n=n):
                 self.assertIn("mayores que cero", ejecutar(radio, n)[0])
 
+    def test_datos_que_no_son_numeros(self):
+        for radio, n in (("abc", "10"), ("7,5", "10"), ("", "10"), ("5", "2.5")):
+            with self.subTest(radio=radio, n=n):
+                self.assertIn("R debe ser un número", ejecutar(radio, n)[0])
+
     def test_la_aplicacion_lo_usa_hasta_n_1000(self):
         original = calculo.perimetro_simple.calcular_perimetro
         for n, veces in ((1, 1), (20, 1), (1000, 1), (1001, 0)):

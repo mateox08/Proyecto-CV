@@ -25,10 +25,13 @@ def calcular_perimetro(R, n):
 # Esta parte solo se ejecuta al abrir este archivo directamente.
 # La aplicación usa calcular_perimetro sin pedir los datos por teclado.
 if __name__ == "__main__":
-    R = float(input("Ingrese el radio R (cm): "))
-    n = int(input("Ingrese el número de subintervalos n: "))
+    try:
+        R = float(input("Ingrese el radio R (cm): "))
+        n = int(input("Ingrese el número de subintervalos n: "))
 
-    if R <= 0 or n <= 0:
-        print("R y n deben ser mayores que cero.")
-    else:
-        print("Perímetro aproximado:", round(calcular_perimetro(R, n), 6), "cm")
+        if R <= 0 or n <= 0:
+            print("R y n deben ser mayores que cero.")
+        else:
+            print("Perímetro aproximado:", round(calcular_perimetro(R, n), 6), "cm")
+    except ValueError:  # lo que se escribió no se pudo convertir en número
+        print("R debe ser un número (ejemplo: 7.5) y n un entero (ejemplo: 20).")
